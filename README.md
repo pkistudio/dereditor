@@ -27,6 +27,7 @@ Wiki integration, social release announcements, and npm publication are intentio
 - [Developer guide](manuals/dereditor-developer-guide.md)
 - [Feature specification](docs/feature-specification.md)
 - [API specification](docs/api-specification.md)
+- [Release process](docs/release-process.md)
 
 ## Local development
 

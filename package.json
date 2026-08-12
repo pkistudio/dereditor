@@ -28,7 +28,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "check": "node --check app/static/dereditor-core.js && node --check app/static/dereditor.js && node --check app/server.js",
+    "check": "node --check app/static/dereditor-core.js && node --check app/static/dereditor.js && node --check app/server.js && node --check scripts/prepare-release.js",
     "test": "node --test test/*.test.js"
   },
   "keywords": [
