@@ -6,6 +6,12 @@ It parses DER, BER, PEM, headerless base64, and hexadecimal input locally, displ
 
 Current version: 0.1.3
 
+## Use DerEditor online
+
+Open [DerEditor on GitHub Pages](https://pkistudio.github.io/dereditor/) to use the current version from the default branch without installing anything.
+
+Documents opened in the public application are parsed and edited locally in the browser. The Pages site serves only the static application files and does not receive or store the ASN.1 documents you open.
+
 ## Independence
 
 DerEditor contains its parser, serializer, encoder, viewer, OID resolver, and OID data in this repository. It has no runtime or development package dependencies and does not require another PkiStudio repository.
@@ -27,6 +33,7 @@ Wiki integration and social release announcements remain outside the repository.
 - [Developer guide](manuals/dereditor-developer-guide.md)
 - [Feature specification](docs/feature-specification.md)
 - [API specification](docs/api-specification.md)
+- [GitHub prerequisites and Pages settings](docs/github-prerequisites.md)
 - [Release process](docs/release-process.md)
 - [npm publishing](docs/npm-publishing.md)
 

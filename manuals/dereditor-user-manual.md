@@ -11,7 +11,15 @@ Parsing and editing take place locally in the browser. The included Node.js serv
 
 ## 2. Starting DerEditor
 
-From the repository directory, run:
+To use the public application, open:
+
+```text
+https://pkistudio.github.io/dereditor/
+```
+
+The public site downloads the static application into the browser. ASN.1 documents remain local to the browser and are not uploaded to a DerEditor server.
+
+To run the same application locally, use the repository directory:
 
 ```sh
 node app/server.js

@@ -68,7 +68,7 @@ For every pull request:
 2. classify the complete changed-path list before editing version metadata; and
 3. run the local test and check commands and wait for required PR checks.
 
-When `releaseRequired` is `false`, mark the Draft PR ready, merge it into `main`, verify the merge and default-branch CI, and stop. Keep the existing package version and do not dispatch either release workflow.
+When `releaseRequired` is `false`, mark the Draft PR ready, merge it into `main`, verify the merge, default-branch CI, and GitHub Pages deployment, and stop. Keep the existing package version and do not dispatch either release workflow.
 
 When `releaseRequired` is `true`:
 
@@ -77,10 +77,12 @@ When `releaseRequired` is `true`:
 3. apply the version to the Issue branch with `node scripts/prepare-release.js apply <version>`;
 4. rerun validation, commit and push the version changes, and wait for required PR checks;
 5. mark the Draft PR ready and merge it into `main`;
-6. dispatch `.github/workflows/release.yml` for the exact version with confirmation `RELEASE` and verify the GitHub Release;
-7. dispatch `.github/workflows/npm-publish.yml` for the same version with Trusted Publishing and confirmation `NPM_RELEASE`; and
-8. verify the npm version, `latest` tag, installable package API, and packaged icon.
+6. wait for `.github/workflows/pages.yml` to validate, deploy `app/static/`, and verify the public files for the exact merged commit;
+7. verify `https://pkistudio.github.io/dereditor/` is reachable and perform a browser smoke test when public application behavior changed;
+8. dispatch `.github/workflows/release.yml` for the exact version with confirmation `RELEASE` and verify the GitHub Release;
+9. dispatch `.github/workflows/npm-publish.yml` for the same version with Trusted Publishing and confirmation `NPM_RELEASE`; and
+10. verify the npm version, `latest` tag, installable package API, and packaged icon.
 
-The `RELEASE` and `NPM_RELEASE` values remain mandatory workflow safeguards for module-impacting changes. The agent supplies them because the explicit merge request is the authorization. They are not supplied for merge-only changes because those workflows are not dispatched.
+The Release workflow independently verifies that its checked-out `main` commit has a successful `github-pages` deployment. The `RELEASE` and `NPM_RELEASE` values remain mandatory workflow safeguards for module-impacting changes. The agent supplies them because the explicit merge request is the authorization. They are not supplied for merge-only changes because those workflows are not dispatched.
 
 If any required check or publication step fails, stop claiming forward progress, preserve already published immutable artifacts, and diagnose the failure. Apply recoverable fixes through the same Issue branch and PR whenever the PR has not yet been merged. Report any partial release state clearly.

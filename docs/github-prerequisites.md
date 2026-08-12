@@ -22,6 +22,28 @@ Open **Settings → Actions → General** and configure:
 
 Organization or enterprise policy can override repository settings. Confirm that it does not disable Actions, prohibit the GitHub-owned actions above, or prevent `contents: write` in `.github/workflows/release.yml`. GitHub documents these controls in [Managing GitHub Actions settings for a repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository) and the workflow-level permission syntax in [Workflow syntax for GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax).
 
+The Pages workflow additionally uses `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages`. Ensure that organization or enterprise policy permits these GitHub-owned actions.
+
+## GitHub Pages
+
+Open **Settings → Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**. Do not select **Deploy from a branch** and do not create a `gh-pages` branch; `.github/workflows/pages.yml` uploads only `app/static/` as the Pages artifact.
+
+The workflow runs after every push to `main`, validates the repository, deploys the static application, and downloads every public file to compare it byte-for-byte with `app/static/`. Its expected public URL is:
+
+```text
+https://pkistudio.github.io/dereditor/
+```
+
+Before the first deployment, open **Settings → Environments** and create an environment named exactly `github-pages` if it does not already exist. Open that environment and configure:
+
+- **Deployment branches and tags**: select branches and tags, then allow only branch `main`;
+- **Required reviewers**: none;
+- **Wait timer**: none;
+- **Custom protection rules**: none; and
+- **Environment secrets and variables**: none.
+
+Confirm under **Settings → Pages** that the site reports a successful deployment and uses HTTPS. A custom domain and `CNAME` file are not required. The Release workflow reads deployment status through the GitHub API and refuses to release a default-branch commit that does not have a successful `github-pages` deployment.
+
 ## `main` branch ruleset
 
 When repository rulesets are available for the repository plan, open **Settings → Rules → Rulesets** and create an active branch ruleset targeting the default branch. Recommended rules:
@@ -102,6 +124,8 @@ After Trusted Publishing succeeds:
 ## Readiness checklist
 
 - Actions are enabled and both GitHub-owned actions are allowed.
+- Pages uses **GitHub Actions** as its source and serves `https://pkistudio.github.io/dereditor/` over HTTPS.
+- The `github-pages` environment allows only `main` and has no manual gate or secrets.
 - The `main` ruleset requires a PR and the `Test` check, but not a human review.
 - `DEREDITOR_GH_TOKEN` exists as a Codespaces secret and can list workflows.
 - The GitHub environment is named exactly `npm`, allows `main`, and has no manual gate.
