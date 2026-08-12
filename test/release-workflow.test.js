@@ -42,26 +42,27 @@ test('requires a manual workflow dispatch and explicit RELEASE confirmation', ()
   assert.doesNotMatch(workflow, /^  (push|schedule):$/m);
   assert.match(workflow, /--title "\$RELEASE_VERSION"/);
   assert.match(workflow, /--notes ""/);
-  assert.match(workflow, /git add[\s\S]*docs\/npm-publishing\.md/);
-  assert.match(workflow, /git add[\s\S]*docs\/development-process\.md/);
-  assert.ok(
-    workflow.indexOf('git config user.name') < workflow.indexOf('if ! git diff --quiet'),
-    'Git identity must be configured even when version metadata has no diff'
-  );
+  assert.match(workflow, /Require pre-merged version metadata/);
+  assert.doesNotMatch(workflow, /git commit|HEAD:\$DEFAULT_BRANCH/);
 });
 
 test('keeps release documentation and lock metadata at the package version', () => {
+  const releaseScript = fs.readFileSync(path.join(rootDir, 'scripts/prepare-release.js'), 'utf8');
   const releaseProcess = fs.readFileSync(path.join(rootDir, 'docs/release-process.md'), 'utf8');
   const npmPublishing = fs.readFileSync(path.join(rootDir, 'docs/npm-publishing.md'), 'utf8');
   const developmentProcess = fs.readFileSync(path.join(rootDir, 'docs/development-process.md'), 'utf8');
+  const githubPrerequisites = fs.readFileSync(path.join(rootDir, 'docs/github-prerequisites.md'), 'utf8');
   const apiSpecification = fs.readFileSync(path.join(rootDir, 'docs/api-specification.md'), 'utf8');
   const releaseProcessVersion = releaseProcess.match(/^Version: (\S+)[ \t]*$/m)[1];
   const npmPublishingVersion = npmPublishing.match(/^Version: (\S+)[ \t]*$/m)[1];
   const developmentProcessVersion = developmentProcess.match(/^Version: (\S+)[ \t]*$/m)[1];
+  const githubPrerequisitesVersion = githubPrerequisites.match(/^Version: (\S+)[ \t]*$/m)[1];
 
   assert.equal(releaseProcessVersion, packageJson.version);
   assert.equal(npmPublishingVersion, packageJson.version);
   assert.equal(developmentProcessVersion, packageJson.version);
+  assert.equal(githubPrerequisitesVersion, packageJson.version);
+  assert.match(releaseScript, /docs\/github-prerequisites\.md/);
   assert.match(
     apiSpecification,
     new RegExp('The current value is `' + packageJson.version.replaceAll('.', '\\.') + '`\\.')

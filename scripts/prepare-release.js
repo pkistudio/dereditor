@@ -97,6 +97,7 @@ function applyVersion(version) {
     'docs/api-specification.md',
     'docs/development-process.md',
     'docs/feature-specification.md',
+    'docs/github-prerequisites.md',
     'docs/npm-publishing.md',
     'docs/release-process.md',
     'manuals/dereditor-developer-guide.md',

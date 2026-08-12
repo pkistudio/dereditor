@@ -40,21 +40,47 @@ The original change request authorizes all of these steps. Do not interrupt the 
 
 PR creation does not authorize merge or release. Leave the PR open until the requester explicitly asks to merge it.
 
+## Release impact classification
+
+Before applying a version during an explicit merge request, list every path changed by the pull request relative to `main` and pass the list to the classifier:
+
+```sh
+gh pr diff <number> --name-only | node scripts/release-impact.js
+```
+
+The classifier is the source of truth for the merge decision. These paths are module-impacting and require a new version and release:
+
+- `app/**`, including the Core, Viewer, server, bundled OID data, and application icons;
+- `package.json` and `package-lock.json`, which define the package identity, exports, dependencies, and installation metadata;
+- `pkistudio.ico`, which is a public package export;
+- `LICENSE`, which changes the terms distributed with the module; and
+- `.npmignore`, if introduced, because it changes the published package contents.
+
+Changes limited to `docs/**`, `manuals/**`, `journals/**`, `test/**`, `.github/**`, `scripts/**`, `AGENTS.md`, `README.md`, or `.gitignore` are merge-only and must not alter the version, create a GitHub Release, or publish to npm. An unrecognized path defaults to module-impacting so a new runtime or package file cannot accidentally bypass a release. Update the classifier deliberately when introducing a new known merge-only category.
+
 ## Explicit merge request
 
-An explicit instruction to merge a pull request authorizes the entire sequence below without an additional approval prompt:
+An explicit instruction to merge a pull request authorizes the applicable sequence below without an additional approval prompt.
+
+For every pull request:
 
 1. ensure the Issue branch is current enough to merge safely;
-2. resolve the release version from the latest stable GitHub Release;
-3. use an exact requested version or requested `patch`, `minor`, or `major` increment, defaulting to `patch` when neither is specified;
-4. apply the version to the Issue branch with `node scripts/prepare-release.js apply <version>`;
-5. run the local test and check commands and push the version commit;
-6. wait for required PR checks and fix failures on the Issue branch;
-7. mark the Draft PR ready and merge it into `main`;
-8. dispatch `.github/workflows/release.yml` for the exact version with confirmation `RELEASE` and verify the GitHub Release;
-9. dispatch `.github/workflows/npm-publish.yml` for the same version with Trusted Publishing and confirmation `NPM_RELEASE`; and
-10. verify the npm version, `latest` tag, installable package API, and packaged icon.
+2. classify the complete changed-path list before editing version metadata; and
+3. run the local test and check commands and wait for required PR checks.
 
-The `RELEASE` and `NPM_RELEASE` values remain mandatory workflow safeguards. The agent supplies them because the explicit merge request is the authorization.
+When `releaseRequired` is `false`, mark the Draft PR ready, merge it into `main`, verify the merge and default-branch CI, and stop. Keep the existing package version and do not dispatch either release workflow.
+
+When `releaseRequired` is `true`:
+
+1. resolve the release version from the latest stable GitHub Release;
+2. use an exact requested version or requested `patch`, `minor`, or `major` increment, defaulting to `patch` when neither is specified;
+3. apply the version to the Issue branch with `node scripts/prepare-release.js apply <version>`;
+4. rerun validation, commit and push the version changes, and wait for required PR checks;
+5. mark the Draft PR ready and merge it into `main`;
+6. dispatch `.github/workflows/release.yml` for the exact version with confirmation `RELEASE` and verify the GitHub Release;
+7. dispatch `.github/workflows/npm-publish.yml` for the same version with Trusted Publishing and confirmation `NPM_RELEASE`; and
+8. verify the npm version, `latest` tag, installable package API, and packaged icon.
+
+The `RELEASE` and `NPM_RELEASE` values remain mandatory workflow safeguards for module-impacting changes. The agent supplies them because the explicit merge request is the authorization. They are not supplied for merge-only changes because those workflows are not dispatched.
 
 If any required check or publication step fails, stop claiming forward progress, preserve already published immutable artifacts, and diagnose the failure. Apply recoverable fixes through the same Issue branch and PR whenever the PR has not yet been merged. Report any partial release state clearly.

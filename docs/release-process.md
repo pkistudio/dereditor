@@ -8,11 +8,13 @@ Releases are never triggered merely by a push or pull request. Implementing chan
 
 A release may proceed only when either:
 
-- the requester explicitly asks to merge a pull request, which authorizes versioning, merge, GitHub Release creation, and npm publication as one sequence;
+- the requester explicitly asks to merge a pull request that contains module-impacting changes, which authorizes versioning, merge, GitHub Release creation, and npm publication as one sequence;
 - the requester explicitly asks to include the release in another operation; or
 - the requester separately confirms that the prepared version should be released.
 
-An explicit merge request proceeds without an additional approval prompt. Before merging, the agent applies the new version on the Issue branch and validates it. An exact requested version or requested increment takes precedence; otherwise the next patch version is used. The complete procedure is documented in [DerEditor Development Process](development-process.md).
+An explicit merge request proceeds without an additional approval prompt. Before changing the version, the agent classifies the PR paths with `scripts/release-impact.js`. If no module-impacting path changed, the PR is merged without changing the version or dispatching either release workflow. For a module-impacting PR, the agent applies the new version on the Issue branch and validates it; an exact requested version or requested increment takes precedence, otherwise the next patch version is used. The complete procedure is documented in [DerEditor Development Process](development-process.md).
+
+Merge-only pull requests include documentation, manuals, tests, journals, CI/workflows, process rules, and development tooling when no runtime or public package contract path changes.
 
 The GitHub Actions workflow adds an execution safeguard. Its `confirmation` input must be exactly `RELEASE`; any other value stops the job before repository changes are made. During an explicitly requested merge-and-release sequence, the agent supplies this value without asking for another confirmation.
 
@@ -41,9 +43,9 @@ An explicitly supplied version must be newer than the latest GitHub Release. Pre
 After confirmation, the workflow:
 
 1. resolves and validates the version;
-2. verifies or synchronizes version metadata in the package, Core, Viewer, README, specifications, and manuals;
+2. verifies version metadata in the package, Core, Viewer, README, specifications, and manuals;
 3. runs `npm test`, `npm run check`, and `git diff --check`;
-4. commits and pushes changed version metadata to the default branch only if the merge did not already contain it;
+4. rejects the release if applying the requested version produces any unmerged metadata difference;
 5. creates an annotated tag whose name is exactly the version number; and
 6. creates a GitHub Release with the same version-only title and an empty description.
 
