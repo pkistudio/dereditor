@@ -82,7 +82,7 @@ The standard MIT license terms remain unchanged.
 ### Automated checks
 
 - `npm ci` completed with zero downloaded application dependencies and zero reported vulnerabilities.
-- `npm test` passed all 16 tests.
+- `npm test` initially passed all 16 tests, passed all 18 tests after the Core/viewer refactoring, passed all 19 tests after the documentation contract was added, and passed all 20 tests after the context-menu regression test was added.
 - `npm run check` passed JavaScript syntax checks for the Core API, viewer, and server.
 - `git diff --check` reported no whitespace errors.
 - `npm pack --dry-run` confirmed that the future package would contain only the intended Core, viewer, icon, OID, README, license, and manifest files.
@@ -106,18 +106,18 @@ The browser test verified:
 - Closing the document restores the empty state and disables document actions.
 - No console errors, page exceptions, or failed browser requests occurred.
 
-## Core and viewer duplication analysis
+## Initial Core and viewer duplication analysis
 
-The current viewer still contains a substantial duplicate implementation of Core behavior.
+The initial viewer contained a substantial duplicate implementation of Core behavior.
 
 - The Core module has 48 named functions.
 - The viewer has 159 named functions.
 - 36 function names are shared between the two modules.
 - Shared areas include ASN.1 tag tables, byte helpers, Base64/PEM/HEX conversion, OID encoding and decoding, DER parsing, DER encoding, value descriptions, and node-byte extraction.
-- The viewer exposes `core: root?.DerEditorCore || null`, but its parser and encoder do not call the Core API.
-- Importing the viewer alone currently produces `viewer.core === null`; the existing test load order masks this because it imports the Core module first.
+- The viewer exposed `core: root?.DerEditorCore || null`, but its parser and encoder did not call the Core API.
+- Importing the viewer alone produced `viewer.core === null`; the existing test load order masked this because it imported the Core module first.
 
-This duplication has not yet been refactored. The recommended direction is:
+The recommended direction identified during the analysis was:
 
 1. Make `dereditor-core.js` the single source of truth for DER parsing and encoding.
 2. Inject or import the Core API into `dereditor.js`.
@@ -126,13 +126,44 @@ This duplication has not yet been refactored. The recommended direction is:
 5. Keep DOM rendering, dialogs, browser file handling, and display-only formatting in the viewer.
 6. Add an isolated viewer-import test that does not preload the Core module.
 
+## Core and viewer integration refactoring
+
+The first follow-up task implemented the Core integration described above.
+
+- The CommonJS viewer now requires `./dereditor-core.js` itself, so importing `@pkistudio/dereditor/viewer` without preloading the Core module returns a non-null `viewer.core`.
+- Browser script-tag use receives `window.DerEditorCore`; `init()` reports a clear error when the Core script was not loaded first.
+- DER input loading and model rebuilding now use `core.parseInput()`.
+- The viewer consumes Core byte, input, OID, parsing, encoding, tag-name, and value-description helpers.
+- Duplicate viewer implementations of the ASN.1 tag tables, DER parser, DER encoder, PEM decoder, HEX decoder, OID codec, and value-description functions were removed.
+- Viewer size decreased from 3,776 lines to 3,377 lines.
+- Shared named functions decreased from 36 to 3. The remaining names are UI-specific wrappers or nested traversal helpers rather than duplicate DER implementations.
+- An isolated child-process test now verifies that the viewer loads the same Core instance without relying on test module order.
+- A source-contract test prevents the shared parser, encoder, PEM decoder, and value-description implementations from being reintroduced into the viewer.
+
+After the refactoring, all 18 Node tests, syntax checks, whitespace checks, and the browser smoke test passed. The browser test again verified Core identity, DER loading, INTEGER editing from `1` to `2`, re-encoding as `3003020102`, About display, Close behavior, and the absence of browser errors.
+
+## Functional and API specifications
+
+The next task added a `docs` directory with two specifications derived from the current implementation. They were initially written in Japanese and subsequently translated into English.
+
+- `docs/feature-specification.md` defines supported input formats, ASN.1 and BER behavior, tree display, OID resolution, editing and validation, copy/save operations, new-window transfer, embedding, themes, error handling, and current exclusions.
+- `docs/api-specification.md` defines all exported Core, Viewer, and OID Resolver APIs, their options, return values, node structures, package entry points, browser globals, and error behavior.
+- `README.md` links to both specifications.
+- The documentation contract tests verify that both document versions match the package and that every current public export is named in the API specification.
+
+## Node context submenu correction
+
+Browser testing found that `pointerover` and `focusin` opened a node context submenu before its click handler ran. The click handler then interpreted the submenu as already open and closed its persistent state, leaving `aria-expanded="false"` even though CSS hover or focus could still make the submenu visible. This caused inconsistent or unusable behavior depending on the browser and input method.
+
+Submenu visibility is now controlled exclusively by the trigger click and the `submenu-open` class. Clicking a trigger opens it with `aria-expanded="true"`, clicking it again closes it, and selecting another trigger closes the previous submenu. A source-contract test prevents hover or focus JavaScript handlers from reintroducing the conflicting state.
+
 ## Current publication state
 
-No commit, push, pull request, GitHub Pages deployment, Wiki update, npm publication, or social announcement was performed during this work. All implementation changes remain in the local working tree for review.
+The initial standalone implementation was committed as `d14a847` and pushed directly to `origin/main`. No pull request, GitHub Pages deployment, Wiki update, npm publication, or social announcement was performed. The Core/viewer integration refactoring described above currently remains in the local working tree for review.
 
 ## Suggested next steps
 
-1. Refactor the viewer to consume the Core API and remove duplicate DER logic.
-2. Expand tests so the same DER fixtures exercise both the Core API and UI adapter.
-3. Review the local diff and decide whether to commit and push the initial standalone implementation.
+1. Move reusable edit validation and ASN.1 value codecs from the viewer into the Core API where doing so improves product-family reuse.
+2. Expand browser fixtures for BER indefinite lengths, encapsulated BIT/OCTET STRING data, PEM, and OID editing.
+3. Review, commit, and push the Core/viewer integration refactoring.
 4. Plan Wiki, npm, Pages, and release-announcement integration as separate follow-up work.

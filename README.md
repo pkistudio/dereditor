@@ -21,6 +21,11 @@ Wiki integration, social release announcements, and npm publication are intentio
 - Reusable Core API for parsing, serializing, encoding, and inspecting ASN.1 data.
 - Embeddable viewer API and bundled OID resolver.
 
+## Documentation
+
+- [Feature specification](docs/feature-specification.md)
+- [API specification](docs/api-specification.md)
+
 ## Local development
 
 DerEditor requires only Node.js; `npm ci` does not download application dependencies.
@@ -45,6 +50,8 @@ Then open `http://localhost:8080/`.
 The viewer auto-initializes when `#dereditor`, `[data-dereditor]`, or `[data-dereditor-mount]` exists. Disable auto-initialization with `data-dereditor-auto-init="false"` and initialize manually with `window.DerEditor.init()`.
 
 The Core API is available as `window.DerEditorCore`. The OID resolver script exposes `window.DerEditorOidResolver`.
+
+The viewer delegates DER parsing, encoding, and shared ASN.1 value handling to the Core API. For script-tag use, load `dereditor-core.js` before `dereditor.js` as shown above. The CommonJS viewer entry point loads the Core module automatically and exposes the same instance as `viewer.core`.
 
 Pass `editable: false` to `DerEditor.init()` to start the viewer in read-only mode. The returned instance can switch modes later with `setEditable(false)` or `setEditable(true)`.
 

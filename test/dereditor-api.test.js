@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
@@ -89,12 +90,32 @@ test('exports an OID resolver with bundled names and custom overrides', () => {
 test('keeps public version metadata in sync', () => {
   const viewerSource = fs.readFileSync(path.join(rootDir, 'app/static/dereditor.js'), 'utf8');
   const readme = fs.readFileSync(path.join(rootDir, 'README.md'), 'utf8');
+  const featureSpecification = fs.readFileSync(path.join(rootDir, 'docs/feature-specification.md'), 'utf8');
+  const apiSpecification = fs.readFileSync(path.join(rootDir, 'docs/api-specification.md'), 'utf8');
   const viewerVersion = viewerSource.match(/const APP_VERSION = '([^']+)'/)[1];
   const readmeVersion = readme.match(/^Current version: (\S+)$/m)[1];
+  const featureVersion = featureSpecification.match(/^Version: (\S+)[ \t]*$/m)[1];
+  const apiVersion = apiSpecification.match(/^Version: (\S+)[ \t]*$/m)[1];
 
   assert.equal(core.VERSION, packageJson.version);
   assert.equal(viewerVersion, packageJson.version);
   assert.equal(readmeVersion, packageJson.version);
+  assert.equal(featureVersion, packageJson.version);
+  assert.equal(apiVersion, packageJson.version);
+});
+
+test('documents every public API export', () => {
+  const apiSpecification = fs.readFileSync(path.join(rootDir, 'docs/api-specification.md'), 'utf8');
+
+  for (const name of Object.keys(core)) {
+    assert.ok(apiSpecification.includes('`' + name), `Core export ${name} is undocumented`);
+  }
+  for (const name of Object.keys(viewer)) {
+    assert.ok(apiSpecification.includes('`' + name), `Viewer export ${name} is undocumented`);
+  }
+  for (const name of Object.keys(oidResolver)) {
+    assert.ok(apiSpecification.includes('`' + name), `OID resolver export ${name} is undocumented`);
+  }
 });
 
 test('loads the viewer entry point without a browser DOM', () => {
@@ -105,6 +126,38 @@ test('loads the viewer entry point without a browser DOM', () => {
   assert.equal(typeof viewer.autoInit, 'function');
   assert.equal(viewer.version, packageJson.version);
   assert.equal(viewer.core, core);
+});
+
+test('loads the viewer and its Core dependency in an isolated process', () => {
+  const viewerPath = path.join(rootDir, 'app/static/dereditor.js');
+  const corePath = path.join(rootDir, 'app/static/dereditor-core.js');
+  const script = `
+    const viewer = require(${JSON.stringify(viewerPath)});
+    const core = require(${JSON.stringify(corePath)});
+    process.stdout.write(JSON.stringify({
+      hasCore: Boolean(viewer.core),
+      sameCore: viewer.core === core,
+      version: viewer.core?.VERSION
+    }));
+  `;
+  const result = JSON.parse(execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' }));
+
+  assert.deepEqual(result, {
+    hasCore: true,
+    sameCore: true,
+    version: packageJson.version
+  });
+});
+
+test('delegates shared DER processing to the Core module', () => {
+  const viewerSource = fs.readFileSync(path.join(rootDir, 'app/static/dereditor.js'), 'utf8');
+
+  assert.match(viewerSource, /require\('\.\/dereditor-core\.js'\)/);
+  assert.match(viewerSource, /core\.parseInput\(bytes\)/);
+  assert.doesNotMatch(viewerSource, /function parseElements\(/);
+  assert.doesNotMatch(viewerSource, /function encodeNodes\(/);
+  assert.doesNotMatch(viewerSource, /function decodePem\(/);
+  assert.doesNotMatch(viewerSource, /function describeValue\(/);
 });
 
 test('has no package dependencies', () => {
@@ -176,6 +229,16 @@ test('disables document actions until data is loaded', () => {
   assert.match(viewerSource, /data-action="expand-all"[^>]* disabled>Expand All/);
   assert.match(viewerSource, /data-action="collapse-all"[^>]* disabled>Collapse All/);
   assert.match(viewerSource, /function updateDocumentActionControls\(\) \{\s+const disabled = currentBytes === null;/);
+});
+
+test('keeps node context submenus under click-controlled state', () => {
+  const viewerSource = fs.readFileSync(path.join(rootDir, 'app/static/dereditor.js'), 'utf8');
+
+  assert.match(viewerSource, /\.context-menu-group\.submenu-open \.node-context-submenu \{\s+display: block;/);
+  assert.match(viewerSource, /button\.classList\.contains\('context-submenu-trigger'\)[\s\S]+setContextSubmenuOpen\(isOpen \? null : group\);/);
+  assert.doesNotMatch(viewerSource, /nodeContextMenu\.addEventListener\('pointerover'/);
+  assert.doesNotMatch(viewerSource, /nodeContextMenu\.addEventListener\('focusin'/);
+  assert.doesNotMatch(viewerSource, /\.context-menu-group:(?:hover|focus-within) \.node-context-submenu/);
 });
 
 test('reports a clear error when initializing the viewer without a browser DOM', () => {

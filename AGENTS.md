@@ -11,6 +11,8 @@ Key files:
 - `app/static/oid-resolver.js`: bundled OID resolver API.
 - `app/static/oids.json`: bundled OID names.
 - `app/server.js`: local static server; application data must remain client-side.
+- `docs/feature-specification.md`: user-visible functional behavior.
+- `docs/api-specification.md`: public Core, Viewer, and OID Resolver contracts.
 - `test/dereditor-api.test.js`: public API and documentation-contract tests.
 
 ## Development commands
@@ -31,12 +33,13 @@ Run `node app/server.js` when browser verification is needed.
 - Preserve CommonJS compatibility for package exports.
 - `@pkistudio/dereditor` and `@pkistudio/dereditor/core` resolve to `app/static/dereditor-core.js`.
 - The viewer export must be import-safe without a DOM; `init()` still requires a browser DOM.
+- Keep DER parsing, encoding, input decoding, and shared ASN.1 value helpers in `dereditor-core.js`; the viewer must consume the Core API instead of duplicating them.
 - Script-tag usage exposes `window.DerEditor`, `window.DerEditorCore`, and `window.DerEditorOidResolver`.
 - Keep viewer behavior stable for `init`, `loadBytes`, `getNodeBytes`, `setEditable`, `close`, `root`, `oidUrl`, `newWindowUrl`, `fullscreen`, and `editable`.
 
 ## Conventions
 
 - Use plain JavaScript and avoid adding a bundler, transpiler, or framework without a specific need.
-- Keep version metadata synchronized in `package.json`, `app/static/dereditor-core.js`, `app/static/dereditor.js`, and `README.md`.
+- Keep version metadata synchronized in `package.json`, `app/static/dereditor-core.js`, `app/static/dereditor.js`, `README.md`, and the files under `docs/`.
 - Use `dereditor` for filenames and DOM attributes, and `DerEditor` for the product and JavaScript globals.
 - Keep Wiki, npm publishing, and social-release automation out of the repository until explicitly requested.

@@ -587,6 +587,9 @@
     bytesToBase64,
     bytesEqual,
     concatBytes,
+    decodeAscii,
+    decodeBmpString,
+    decodeHeaderlessPem,
     decodeInput,
     decodeOid,
     decodePem,
@@ -607,6 +610,8 @@
     resolveOid,
     serializeNode,
     serializeTree,
+    toCompactHex,
+    toHex,
     toLowerHexString
   };
 });
