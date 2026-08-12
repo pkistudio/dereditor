@@ -95,21 +95,12 @@ jobs:
           npm run check
           git diff --check
 
-      - name: Commit version metadata
-        env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          RELEASE_VERSION: ${{ steps.version.outputs.release_version }}
+      - name: Require pre-merged version metadata
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if ! git diff --quiet; then
-            git add package.json package-lock.json README.md \
-              app/static/dereditor-core.js app/static/dereditor.js \
-              docs/api-specification.md docs/development-process.md \
-              docs/feature-specification.md docs/npm-publishing.md docs/release-process.md \
-              manuals/dereditor-developer-guide.md manuals/dereditor-user-manual.md
-            git commit -m "Release $RELEASE_VERSION"
-            git push origin "HEAD:$DEFAULT_BRANCH"
+            echo "Version metadata must be committed through the release pull request before dispatch." >&2
+            git status --short >&2
+            exit 1
           fi
 
       - name: Create version-only GitHub Release

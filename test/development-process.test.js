@@ -4,6 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const rootDir = path.join(__dirname, '..');
+const packageJson = require('../package.json');
 
 function read(relativePath) {
   return fs.readFileSync(path.join(rootDir, relativePath), 'utf8');
@@ -35,7 +36,7 @@ test('requires issue branches and unprompted draft pull request creation', () =>
   }
 });
 
-test('treats an explicit merge request as the full versioned release authorization', () => {
+test('releases only module-impacting changes after an explicit merge request', () => {
   const guidelines = read('AGENTS.md');
   const process = read('docs/development-process.md');
   const releaseProcess = read('docs/release-process.md');
@@ -44,10 +45,26 @@ test('treats an explicit merge request as the full versioned release authorizati
   for (const source of [guidelines, process, releaseProcess, npmPublishing]) {
     assert.match(source, /(?:explicit[^\n]*merge|merge[^\n]*explicit)/i);
     assert.match(source, /without (?:an |a )?additional .*approval prompt/i);
+    assert.match(source, /module-impacting/i);
+    assert.match(source, /merge-only/i);
   }
 
   assert.match(process, /defaulting to `patch`/);
+  assert.match(process, /releaseRequired` is `false`/);
+  assert.match(process, /do not dispatch either release workflow/);
   assert.match(process, /confirmation `RELEASE`/);
   assert.match(process, /confirmation `NPM_RELEASE`/);
   assert.match(process, /Trusted Publishing/);
+});
+
+test('documents the GitHub settings required by the agent workflow', () => {
+  const prerequisites = read('docs/github-prerequisites.md');
+
+  assert.match(prerequisites, new RegExp(`^Version: ${packageJson.version.replaceAll('.', '\\.')}$`, 'm'));
+  assert.match(prerequisites, /Actions: Read and write/);
+  assert.match(prerequisites, /DEREDITOR_GH_TOKEN/);
+  assert.match(prerequisites, /require the `Test` status check/);
+  assert.match(prerequisites, /Required reviewers\*\*: none/);
+  assert.match(prerequisites, /Workflow filename \| `npm-publish\.yml`/);
+  assert.match(prerequisites, /Allowed action \| `npm publish`/);
 });

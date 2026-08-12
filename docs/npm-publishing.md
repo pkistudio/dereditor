@@ -14,11 +14,11 @@ npm publication uses a workflow separate from GitHub Release creation and is nev
 
 Publication may proceed only when either:
 
-- the requester explicitly asks to merge a pull request, which authorizes publishing the new merged version after its GitHub Release succeeds;
+- the requester explicitly asks to merge a module-impacting pull request, which authorizes publishing the new merged version after its GitHub Release succeeds;
 - the requester explicitly asks to include npm publication in the same operation; or
 - the requester separately confirms that the selected GitHub Release should be published to npm.
 
-An explicit merge request proceeds without an additional approval prompt for npm. The manually dispatched `Publish to npm` workflow remains separate and requires its execution-safeguard input to be exactly `NPM_RELEASE`; the agent supplies that value as part of the authorized merge-and-release sequence described in [DerEditor Development Process](development-process.md).
+An explicit merge request proceeds without an additional approval prompt for npm only when `scripts/release-impact.js` reports module-impacting changes. A merge-only PR keeps the existing version and does not dispatch this workflow. For a release, the manually dispatched `Publish to npm` workflow remains separate and requires its execution-safeguard input to be exactly `NPM_RELEASE`; the agent supplies that value as part of the authorized merge-and-release sequence described in [DerEditor Development Process](development-process.md).
 
 ## Version source
 
@@ -32,7 +32,7 @@ The workflow checks out the GitHub Release tag and requires `package.json` and `
 
 ## GitHub environment
 
-Create an environment named `npm` under **Settings → Environments**. Configure required reviewers when available and restrict deployment branches and tags as appropriate. The workflow references this environment for both protection rules and npm Trusted Publishing identity.
+Create an environment named `npm` under **Settings → Environments**. Allow branch `main` and leave required reviewers and wait timers unset so an authorized merge-and-release sequence does not pause for another approval. The workflow references this environment for branch restriction and npm Trusted Publishing identity. See [DerEditor GitHub Prerequisites](github-prerequisites.md) for the complete settings.
 
 ## Initial publication
 
