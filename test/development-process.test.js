@@ -68,3 +68,21 @@ test('documents the GitHub settings required by the agent workflow', () => {
   assert.match(prerequisites, /Workflow filename \| `npm-publish\.yml`/);
   assert.match(prerequisites, /Allowed action \| `npm publish`/);
 });
+
+test('requires public Pages deployment before a GitHub Release', () => {
+  const guidelines = read('AGENTS.md');
+  const process = read('docs/development-process.md');
+  const releaseProcess = read('docs/release-process.md');
+  const prerequisites = read('docs/github-prerequisites.md');
+
+  for (const source of [guidelines, process, releaseProcess]) {
+    assert.match(source, /github-pages/);
+    assert.match(source, /exact .*commit/i);
+  }
+
+  assert.match(process, /https:\/\/pkistudio\.github\.io\/dereditor\//);
+  assert.match(releaseProcess, /browser smoke test/i);
+  assert.match(prerequisites, /Source\*\* to \*\*GitHub Actions/);
+  assert.match(prerequisites, /allow only branch `main`/);
+  assert.match(prerequisites, /Required reviewers\*\*: none/);
+});

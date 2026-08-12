@@ -18,9 +18,13 @@ Merge-only pull requests include documentation, manuals, tests, journals, CI/wor
 
 The GitHub Actions workflow adds an execution safeguard. Its `confirmation` input must be exactly `RELEASE`; any other value stops the job before repository changes are made. During an explicitly requested merge-and-release sequence, the agent supplies this value without asking for another confirmation.
 
+The exact default-branch commit being released must also have a successful deployment to the `github-pages` environment. `.github/workflows/pages.yml` validates the repository, publishes only `app/static/`, and verifies that every public file matches the merged source. The Release workflow stops before resolving or creating a version when that deployment is missing or unsuccessful.
+
 ## Starting a release
 
 Open the repository's **Actions** page, select **Release**, and choose **Run workflow**. The workflow always checks out the repository's default branch.
+
+Before starting it, confirm that the **Deploy GitHub Pages** workflow succeeded for the current `main` commit and that `https://pkistudio.github.io/dereditor/` is reachable. When public application behavior changed, complete a browser smoke test covering load, tree display, editing, save, OID resolution, and new-window behavior.
 
 Inputs:
 
@@ -42,14 +46,15 @@ An explicitly supplied version must be newer than the latest GitHub Release. Pre
 
 After confirmation, the workflow:
 
-1. resolves and validates the version;
-2. verifies version metadata in the package, Core, Viewer, README, specifications, and manuals;
-3. runs `npm test`, `npm run check`, and `git diff --check`;
-4. rejects the release if applying the requested version produces any unmerged metadata difference;
-5. creates an annotated tag whose name is exactly the version number; and
-6. creates a GitHub Release with the same version-only title and an empty description.
+1. requires a successful `github-pages` deployment for the exact checked-out `main` commit;
+2. resolves and validates the version;
+3. verifies version metadata in the package, Core, Viewer, README, specifications, and manuals;
+4. runs `npm test`, `npm run check`, and `git diff --check`;
+5. rejects the release if applying the requested version produces any unmerged metadata difference;
+6. creates an annotated tag whose name is exactly the version number; and
+7. creates a GitHub Release with the same version-only title and an empty description.
 
-The workflow itself does not publish to npm, update a Wiki, or post to social media. During an explicitly requested merge-and-release sequence, the agent dispatches the separate npm workflow after this workflow succeeds. Other npm publication remains separately authorized as documented in [DerEditor npm Publishing](npm-publishing.md).
+The workflow itself does not deploy Pages, publish to npm, update a Wiki, or post to social media. Pages deployment must already have succeeded. During an explicitly requested merge-and-release sequence, the agent dispatches the separate npm workflow after this workflow succeeds. Other npm publication remains separately authorized as documented in [DerEditor npm Publishing](npm-publishing.md).
 
 ## Display format
 

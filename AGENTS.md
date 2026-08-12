@@ -18,6 +18,7 @@ Key files:
 - `manuals/dereditor-developer-guide.md`: package consumption and application-integration instructions.
 - `test/dereditor-api.test.js`: public API and documentation-contract tests.
 - `.github/workflows/release.yml`: confirmed, manually dispatched GitHub Release workflow.
+- `.github/workflows/pages.yml`: validated default-branch deployment to the public GitHub Pages site.
 - `.github/workflows/npm-publish.yml`: separately confirmed npm publication workflow.
 - `.github/workflows/ci.yml`: pull-request and default-branch validation workflow.
 - `scripts/prepare-release.js`: semantic version resolution and metadata synchronization.
@@ -67,6 +68,7 @@ Run `node app/server.js` when browser verification is needed.
 - When the requester explicitly asks to merge a pull request, first classify its changed paths with `scripts/release-impact.js` before changing any version metadata.
 - If the pull request has no module-impacting changes, validate, mark the PR ready, and merge it without changing the version or creating a GitHub or npm release. Documentation-only, manual-only, test-only, journal-only, CI/workflow-only, process-only, and development-tooling-only changes are merge-only.
 - If the pull request has module-impacting changes, the merge request authorizes the complete merge-and-release sequence without further approval prompts: select and apply a new version on the Issue branch, validate and push it, mark the PR ready, merge it, create the matching GitHub Release, and publish the same version to npm.
+- Before creating a GitHub Release for a module-impacting change, require the exact merged `main` commit to have a successful `github-pages` deployment. The Pages workflow must validate and publish `app/static/`, then verify the public files before the release workflow can proceed.
 - For a module-impacting change, use an exact requested version or increment when supplied. If the merge request does not specify either, use the next patch version after the latest stable GitHub Release.
 - Stop the merge-and-release sequence if required tests, PR checks, merge, GitHub Release, or npm publication fail. Diagnose and fix failures on the Issue branch when possible; do not claim completion for a partial release.
 
@@ -75,6 +77,7 @@ Run `node app/server.js` when browser verification is needed.
 - Never infer merge or release authorization from a request to implement, commit, push, or create a pull request.
 - An explicit request to merge authorizes merging without an additional approval prompt. It authorizes versioning, GitHub Release creation, and npm publication only when `scripts/release-impact.js` reports module-impacting changes. A merge-only change must keep the current version and must not create either release.
 - Use the manually dispatched `.github/workflows/release.yml` workflow for GitHub Releases and supply its required `RELEASE` confirmation.
+- Publish the default branch through `.github/workflows/pages.yml` before dispatching a GitHub Release. A missing or unsuccessful Pages deployment for the exact release commit blocks the release.
 - Accept an exact `X.Y.Z` version when requested. Without an exact version, use `0.1.0` for the first release or apply the requested `patch`, `minor`, or `major` increment to the latest stable GitHub Release.
 - Keep the Git tag and GitHub Release title to the bare version number, without a `v` prefix or product-name suffix.
 - Outside the merge-and-release sequence, never infer npm publication authorization from GitHub Release authorization. Publish to npm only when the requester explicitly includes npm publication or separately confirms it.

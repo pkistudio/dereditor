@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  deployments: read
 
 concurrency:
   group: dereditor-release
@@ -54,6 +55,33 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
+
+      - name: Require successful GitHub Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release_sha="$(git rev-parse HEAD)"
+          successful_deployment_id=""
+
+          for deployment_id in $(gh api --paginate \
+            "/repos/$GITHUB_REPOSITORY/deployments?sha=$release_sha&environment=github-pages&per_page=100" \
+            --jq '.[].id'); do
+            deployment_state="$(gh api \
+              "/repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses?per_page=1" \
+              --jq '.[0].state // ""')"
+            if [ "$deployment_state" = "success" ]; then
+              successful_deployment_id="$deployment_id"
+              break
+            fi
+          done
+
+          if [ -z "$successful_deployment_id" ]; then
+            echo "Commit $release_sha does not have a successful github-pages deployment." >&2
+            exit 1
+          fi
+
+          echo "GitHub Pages deployment: $successful_deployment_id" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deployed commit: $release_sha" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Resolve release version
         id: version
