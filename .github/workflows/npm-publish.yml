@@ -166,9 +166,22 @@ jobs:
         env:
           PUBLISH_VERSION: ${{ steps.version.outputs.publish_version }}
         run: |
-          published_version="$(npm view "@pkistudio/dereditor@$PUBLISH_VERSION" version)"
-          if [ "$published_version" != "$PUBLISH_VERSION" ]; then
-            echo "npm returned version $published_version instead of $PUBLISH_VERSION." >&2
-            exit 1
-          fi
+          published_version=""
+          for attempt in $(seq 1 20); do
+            set +e
+            published_version="$(npm view "@pkistudio/dereditor@$PUBLISH_VERSION" version 2>/dev/null)"
+            view_status=$?
+            set -e
+
+            if [ "$view_status" -eq 0 ] && [ "$published_version" = "$PUBLISH_VERSION" ]; then
+              break
+            fi
+            if [ "$attempt" -eq 20 ]; then
+              echo "npm did not return version $PUBLISH_VERSION within five minutes." >&2
+              exit 1
+            fi
+
+            echo "npm registry metadata is not available yet (attempt $attempt/20); retrying in 15 seconds."
+            sleep 15
+          done
           echo "Published: https://www.npmjs.com/package/@pkistudio/dereditor/v/$PUBLISH_VERSION" >> "$GITHUB_STEP_SUMMARY"

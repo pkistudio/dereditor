@@ -42,16 +42,22 @@ test('requires a manual workflow dispatch and explicit RELEASE confirmation', ()
   assert.doesNotMatch(workflow, /^  (push|schedule):$/m);
   assert.match(workflow, /--title "\$RELEASE_VERSION"/);
   assert.match(workflow, /--notes ""/);
+  assert.match(workflow, /git add[\s\S]*docs\/npm-publishing\.md/);
 });
 
 test('keeps release documentation and lock metadata at the package version', () => {
   const releaseProcess = fs.readFileSync(path.join(rootDir, 'docs/release-process.md'), 'utf8');
   const npmPublishing = fs.readFileSync(path.join(rootDir, 'docs/npm-publishing.md'), 'utf8');
+  const apiSpecification = fs.readFileSync(path.join(rootDir, 'docs/api-specification.md'), 'utf8');
   const releaseProcessVersion = releaseProcess.match(/^Version: (\S+)[ \t]*$/m)[1];
   const npmPublishingVersion = npmPublishing.match(/^Version: (\S+)[ \t]*$/m)[1];
 
   assert.equal(releaseProcessVersion, packageJson.version);
   assert.equal(npmPublishingVersion, packageJson.version);
+  assert.match(
+    apiSpecification,
+    new RegExp('The current value is `' + packageJson.version.replaceAll('.', '\\.') + '`\\.')
+  );
   assert.equal(packageLock.version, packageJson.version);
   assert.equal(packageLock.packages[''].version, packageJson.version);
 });

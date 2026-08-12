@@ -60,7 +60,7 @@ console.log(core.getNodeBytes(document.nodes, integer.id));
 
 #### `VERSION`
 
-The package and Core API version string. The current value is `0.1.0`.
+The package and Core API version string. The current value is `0.1.1`.
 
 #### `CLASS_NAMES`
 

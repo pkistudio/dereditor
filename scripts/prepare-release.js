@@ -105,6 +105,12 @@ function applyVersion(version) {
   }
 
   replaceExactlyOnce(
+    'docs/api-specification.md',
+    /The current value is `\d+\.\d+\.\d+`\./g,
+    `The current value is \`${normalized}\`.`
+  );
+
+  replaceExactlyOnce(
     'manuals/dereditor-developer-guide.md',
     /pkistudio-dereditor-\d+\.\d+\.\d+\.tgz/g,
     `pkistudio-dereditor-${normalized}.tgz`
