@@ -1,6 +1,6 @@
 # DerEditor npm Publishing
 
-Version: 0.1.2
+Version: 0.1.3
 
 ## Package identity
 
@@ -10,14 +10,15 @@ The npm user scope and the GitHub organization happen to use the same name but a
 
 ## Publication policy
 
-npm publication is separate from GitHub Release creation and is never automatic. A request to implement, commit, push, or create only a GitHub Release does not authorize npm publication.
+npm publication uses a workflow separate from GitHub Release creation and is never triggered merely by a push or pull request. A request to implement, commit, push, or open a pull request does not authorize npm publication.
 
 Publication may proceed only when either:
 
+- the requester explicitly asks to merge a pull request, which authorizes publishing the new merged version after its GitHub Release succeeds;
 - the requester explicitly asks to include npm publication in the same operation; or
 - the requester separately confirms that the selected GitHub Release should be published to npm.
 
-The manually dispatched `Publish to npm` workflow adds a final operator check. Its `confirmation` input must be exactly `NPM_RELEASE`.
+An explicit merge request proceeds without an additional approval prompt for npm. The manually dispatched `Publish to npm` workflow remains separate and requires its execution-safeguard input to be exactly `NPM_RELEASE`; the agent supplies that value as part of the authorized merge-and-release sequence described in [DerEditor Development Process](development-process.md).
 
 ## Version source
 

@@ -4,7 +4,7 @@ DerEditor is a standalone browser-based ASN.1 DER/BER/PEM viewer and editor for 
 
 It parses DER, BER, PEM, headerless base64, and hexadecimal input locally, displays ASN.1 data as a navigable tree, and supports inspecting, copying, exporting, editing, deleting, and reopening selected nodes. File contents remain in the browser; the Node.js service only serves static files.
 
-Current version: 0.1.2
+Current version: 0.1.3
 
 ## Independence
 
