@@ -11,6 +11,7 @@
     ".": "./app/static/dereditor-core.js",
     "./core": "./app/static/dereditor-core.js",
     "./oid-resolver": "./app/static/oid-resolver.js",
+    "./pkistudio.ico": "./pkistudio.ico",
     "./viewer": "./app/static/dereditor.js"
   },
   "files": [
@@ -20,6 +21,9 @@
     "app/static/index.html",
     "app/static/oid-resolver.js",
     "app/static/oids.json",
+    "docs",
+    "manuals",
+    "pkistudio.ico",
     "README.md",
     "LICENSE"
   ],

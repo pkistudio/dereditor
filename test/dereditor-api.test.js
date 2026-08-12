@@ -92,16 +92,61 @@ test('keeps public version metadata in sync', () => {
   const readme = fs.readFileSync(path.join(rootDir, 'README.md'), 'utf8');
   const featureSpecification = fs.readFileSync(path.join(rootDir, 'docs/feature-specification.md'), 'utf8');
   const apiSpecification = fs.readFileSync(path.join(rootDir, 'docs/api-specification.md'), 'utf8');
+  const userManual = fs.readFileSync(path.join(rootDir, 'manuals/dereditor-user-manual.md'), 'utf8');
+  const developerGuide = fs.readFileSync(path.join(rootDir, 'manuals/dereditor-developer-guide.md'), 'utf8');
   const viewerVersion = viewerSource.match(/const APP_VERSION = '([^']+)'/)[1];
   const readmeVersion = readme.match(/^Current version: (\S+)$/m)[1];
   const featureVersion = featureSpecification.match(/^Version: (\S+)[ \t]*$/m)[1];
   const apiVersion = apiSpecification.match(/^Version: (\S+)[ \t]*$/m)[1];
+  const manualVersion = userManual.match(/^Version: (\S+)[ \t]*$/m)[1];
+  const developerGuideVersion = developerGuide.match(/^Version: (\S+)[ \t]*$/m)[1];
 
   assert.equal(core.VERSION, packageJson.version);
   assert.equal(viewerVersion, packageJson.version);
   assert.equal(readmeVersion, packageJson.version);
   assert.equal(featureVersion, packageJson.version);
   assert.equal(apiVersion, packageJson.version);
+  assert.equal(manualVersion, packageJson.version);
+  assert.equal(developerGuideVersion, packageJson.version);
+});
+
+test('uses DerEditor naming throughout the user manual', () => {
+  const userManual = fs.readFileSync(path.join(rootDir, 'manuals/dereditor-user-manual.md'), 'utf8');
+
+  assert.match(userManual, /^# DerEditor User Manual$/m);
+  assert.doesNotMatch(userManual, /PkiStudioJS|pkistudiojs|window\.PkiStudio\b|data-pkistudio\b/);
+  for (const label of [
+    'Load',
+    'Save',
+    'Close',
+    'Tools',
+    'About',
+    'Edit',
+    'Insert before',
+    'Add',
+    'Delete',
+    'Send to'
+  ]) {
+    assert.ok(userManual.includes('`' + label + '`'), `Viewer action ${label} is undocumented`);
+  }
+});
+
+test('documents package consumption in the developer guide', () => {
+  const developerGuide = fs.readFileSync(path.join(rootDir, 'manuals/dereditor-developer-guide.md'), 'utf8');
+
+  assert.match(developerGuide, /^# DerEditor Developer Guide$/m);
+  assert.doesNotMatch(developerGuide, /PkiStudioJS|pkistudiojs|window\.PkiStudio\b|data-pkistudio\b/);
+  for (const packageSubpath of Object.keys(packageJson.exports)) {
+    const documentedSubpath = packageSubpath === '.'
+      ? '@pkistudio/dereditor'
+      : `@pkistudio/dereditor${packageSubpath.slice(1)}`;
+    assert.ok(developerGuide.includes(documentedSubpath), `Package subpath ${documentedSubpath} is undocumented`);
+  }
+  for (const integrationTerm of ['CommonJS', 'ES Modules', 'script tags', 'viewer.init', 'oidResolver', 'require.resolve', 'import.meta.resolve']) {
+    assert.ok(developerGuide.includes(integrationTerm), `Integration topic ${integrationTerm} is undocumented`);
+  }
+  assert.ok(packageJson.files.includes('docs'));
+  assert.ok(packageJson.files.includes('manuals'));
 });
 
 test('documents every public API export', () => {
@@ -166,6 +211,17 @@ test('has no package dependencies', () => {
   assert.equal(packageJson.optionalDependencies, undefined);
   assert.equal(packageJson.peerDependencies, undefined);
   assert.deepEqual(Object.keys(packageLock.packages), ['']);
+});
+
+test('exports the shared PkiStudio icon as a package asset', () => {
+  const iconPath = require.resolve('@pkistudio/dereditor/pkistudio.ico');
+  const iconBytes = fs.readFileSync(iconPath);
+
+  assert.equal(iconPath, path.join(rootDir, 'pkistudio.ico'));
+  assert.equal(packageJson.exports['./pkistudio.ico'], './pkistudio.ico');
+  assert.ok(packageJson.files.includes('pkistudio.ico'));
+  assert.equal(iconBytes.length, 24542);
+  assert.deepEqual(Array.from(iconBytes.subarray(0, 4)), [0x00, 0x00, 0x01, 0x00]);
 });
 
 test('uses DerEditor names for browser globals and integration hooks', () => {

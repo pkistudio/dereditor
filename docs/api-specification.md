@@ -13,6 +13,7 @@ DerEditor provides a reusable Core API, a browser Viewer API, and an OID Resolve
 | `@pkistudio/dereditor/core` | Core API alias |
 | `@pkistudio/dereditor/viewer` | Viewer API |
 | `@pkistudio/dereditor/oid-resolver` | OID Resolver API |
+| `@pkistudio/dereditor/pkistudio.ico` | Shared PkiStudio product-family icon asset |
 
 When loaded as browser scripts, the modules expose the following globals:
 
@@ -29,6 +30,16 @@ For script-tag use, load `dereditor-core.js` before `dereditor.js`.
 <script src="dereditor-core.js"></script>
 <script src="dereditor.js"></script>
 ```
+
+### 1.1 Package asset
+
+The PkiStudio product-family icon is included in the package and exported through the stable `@pkistudio/dereditor/pkistudio.ico` subpath. A CommonJS consumer can resolve its installed filesystem location without attempting to execute the binary file:
+
+```js
+const pkistudioIconPath = require.resolve('@pkistudio/dereditor/pkistudio.ico');
+```
+
+A bundler with binary asset support can import or copy the same subpath according to its asset-loading rules. Native CommonJS `require()` does not execute `.ico` files; use `require.resolve()` or the consuming tool's asset mechanism.
 
 ## 2. Core API
 
@@ -367,4 +378,4 @@ In CommonJS, `oids.json` is loaded automatically. In the browser, the OID Resolv
 - Core node fields are also used by the Viewer for editing. For persistent storage or integration with external systems, prefer the result of `serializeNode()` or `serializeTree()`.
 - The public compatibility surface consists of the exports, options, and return values documented here. Internal implementation details and DOM structure are not public API.
 
-For user-facing requirements and behavior, see the [feature specification](feature-specification.md).
+For integration examples, see the [developer guide](../manuals/dereditor-developer-guide.md). For user-facing requirements and behavior, see the [feature specification](feature-specification.md).

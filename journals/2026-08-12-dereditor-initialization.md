@@ -56,7 +56,7 @@ The supplied `dereditor.ico` is used as the application favicon.
 - The deployed copy was verified to match the supplied icon by SHA-256.
 - The local static server returns the icon with HTTP 200 and `image/x-icon` content type.
 
-The supplied `pkistudio.ico` is not referenced by the application and was left untouched.
+The supplied `pkistudio.ico` was initially left untouched because the standalone DerEditor application does not use it as its favicon. It was later added as the exported package asset `@pkistudio/dereditor/pkistudio.ico`, allowing consuming PkiStudio products to resolve or bundle the shared family icon without changing DerEditor's own favicon.
 
 ## License
 
@@ -82,7 +82,7 @@ The standard MIT license terms remain unchanged.
 ### Automated checks
 
 - `npm ci` completed with zero downloaded application dependencies and zero reported vulnerabilities.
-- `npm test` initially passed all 16 tests, passed all 18 tests after the Core/viewer refactoring, passed all 19 tests after the documentation contract was added, and passed all 20 tests after the context-menu regression test was added.
+- `npm test` initially passed all 16 tests, passed all 18 tests after the Core/viewer refactoring, passed all 19 tests after the documentation contract was added, passed all 20 tests after the context-menu regression test was added, passed all 21 tests after the shared icon export was added, passed all 22 tests after the user-manual contract was added, and passed all 23 tests after the developer-guide contract was added.
 - `npm run check` passed JavaScript syntax checks for the Core API, viewer, and server.
 - `git diff --check` reported no whitespace errors.
 - `npm pack --dry-run` confirmed that the future package would contain only the intended Core, viewer, icon, OID, README, license, and manifest files.
@@ -157,13 +157,24 @@ Browser testing found that `pointerover` and `focusin` opened a node context sub
 
 Submenu visibility is now controlled exclusively by the trigger click and the `submenu-open` class. Clicking a trigger opens it with `aria-expanded="true"`, clicking it again closes it, and selecting another trigger closes the previous submenu. A source-contract test prevents hover or focus JavaScript handlers from reintroducing the conflicting state.
 
+## English user manual
+
+The `manuals/dereditor-user-manual.md` operating guide was created from the current DerEditor implementation and specifications, using the earlier repository Wiki only as a structural reference. It covers startup, loading, tree navigation, inspection, value and identifier editing, insertion, addition, deletion, copying, new-window actions, saving, read-only mode, themes, troubleshooting, and limitations.
+
+All examples, labels, integration names, and product references use DerEditor. A documentation contract checks the manual version and prevents legacy product and integration names from being introduced.
+
+## English developer guide
+
+The `manuals/dereditor-developer-guide.md` integration guide was added to bridge the gap between the API reference and working application setup. It documents local package installation before npm publication, CommonJS and ES module interoperability, Core parsing and serialization, script-tag and module-based Viewer embedding, all Viewer options and instance methods, OID customization, shared icon resolution, new-window requirements, security considerations, integration tests, and compatibility boundaries.
+
+The guide uses executable DerEditor package names and examples throughout. Its documentation contract checks version synchronization, every package export subpath, key integration topics, and the absence of legacy product and integration names. The `docs` and `manuals` directories were also added to the package file list so README links remain valid in an installed package.
+
 ## Current publication state
 
-The initial standalone implementation was committed as `d14a847` and pushed directly to `origin/main`. No pull request, GitHub Pages deployment, Wiki update, npm publication, or social announcement was performed. The Core/viewer integration refactoring described above currently remains in the local working tree for review.
+The standalone implementation and subsequent Core integration, documentation, shared-asset, and manual updates have been committed directly and pushed to `origin/main`. No pull request, GitHub Pages deployment, Wiki update, npm publication, or social announcement was performed.
 
 ## Suggested next steps
 
 1. Move reusable edit validation and ASN.1 value codecs from the viewer into the Core API where doing so improves product-family reuse.
 2. Expand browser fixtures for BER indefinite lengths, encapsulated BIT/OCTET STRING data, PEM, and OID editing.
-3. Review, commit, and push the Core/viewer integration refactoring.
-4. Plan Wiki, npm, Pages, and release-announcement integration as separate follow-up work.
+3. Plan Wiki, npm, Pages, and release-announcement integration as separate follow-up work.
