@@ -43,6 +43,10 @@ test('requires a manual workflow dispatch and explicit RELEASE confirmation', ()
   assert.match(workflow, /--title "\$RELEASE_VERSION"/);
   assert.match(workflow, /--notes ""/);
   assert.match(workflow, /git add[\s\S]*docs\/npm-publishing\.md/);
+  assert.ok(
+    workflow.indexOf('git config user.name') < workflow.indexOf('if ! git diff --quiet'),
+    'Git identity must be configured even when version metadata has no diff'
+  );
 });
 
 test('keeps release documentation and lock metadata at the package version', () => {
