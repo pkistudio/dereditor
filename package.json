@@ -1,0 +1,38 @@
+{
+  "name": "@pkistudio/dereditor",
+  "version": "0.1.0",
+  "description": "Standalone browser ASN.1 DER/BER/PEM viewer, editor, and reusable Core API.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pkistudio/dereditor"
+  },
+  "main": "app/static/dereditor-core.js",
+  "exports": {
+    ".": "./app/static/dereditor-core.js",
+    "./core": "./app/static/dereditor-core.js",
+    "./oid-resolver": "./app/static/oid-resolver.js",
+    "./viewer": "./app/static/dereditor.js"
+  },
+  "files": [
+    "app/static/dereditor.ico",
+    "app/static/dereditor-core.js",
+    "app/static/dereditor.js",
+    "app/static/index.html",
+    "app/static/oid-resolver.js",
+    "app/static/oids.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "node --check app/static/dereditor-core.js && node --check app/static/dereditor.js && node --check app/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "asn1",
+    "der",
+    "ber",
+    "pem",
+    "pki"
+  ],
+  "license": "MIT"
+}

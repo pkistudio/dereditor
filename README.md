@@ -1,1 +1,74 @@
-# dereditor
+# DerEditor
+
+DerEditor is a standalone browser-based ASN.1 DER/BER/PEM viewer and editor for the PkiStudio product family. It also provides a reusable CommonJS Core API.
+
+It parses DER, BER, PEM, headerless base64, and hexadecimal input locally, displays ASN.1 data as a navigable tree, and supports inspecting, copying, exporting, editing, deleting, and reopening selected nodes. File contents remain in the browser; the Node.js service only serves static files.
+
+Current version: 0.1.0
+
+## Independence
+
+DerEditor contains its parser, serializer, encoder, viewer, OID resolver, and OID data in this repository. It has no runtime or development package dependencies and does not require another PkiStudio repository.
+
+Wiki integration, social release announcements, and npm publication are intentionally outside the initial repository setup.
+
+## Features
+
+- Browser-local DER, BER, PEM, headerless base64, and hexadecimal parsing.
+- ASN.1 tree display with tag metadata, decoded values, OID names, and hexadecimal previews.
+- Editing and DER re-encoding for supported primitive values.
+- Node-level copy, export, delete, insert, add, and new-window actions.
+- Reusable Core API for parsing, serializing, encoding, and inspecting ASN.1 data.
+- Embeddable viewer API and bundled OID resolver.
+
+## Local development
+
+DerEditor requires only Node.js; `npm ci` does not download application dependencies.
+
+```sh
+npm ci
+npm test
+npm run check
+node app/server.js
+```
+
+Then open `http://localhost:8080/`.
+
+## Browser API
+
+```html
+<div id="dereditor"></div>
+<script src="dereditor-core.js" defer></script>
+<script src="dereditor.js" defer></script>
+```
+
+The viewer auto-initializes when `#dereditor`, `[data-dereditor]`, or `[data-dereditor-mount]` exists. Disable auto-initialization with `data-dereditor-auto-init="false"` and initialize manually with `window.DerEditor.init()`.
+
+The Core API is available as `window.DerEditorCore`. The OID resolver script exposes `window.DerEditorOidResolver`.
+
+Pass `editable: false` to `DerEditor.init()` to start the viewer in read-only mode. The returned instance can switch modes later with `setEditable(false)` or `setEditable(true)`.
+
+The DER inspector can edit an existing node's identifier class and tag index. Before applying an identifier change, it validates the current content against the selected universal tag.
+
+## Module API
+
+The package manifest reserves the following local/self-reference entry points for future npm publication:
+
+- `@pkistudio/dereditor`: Core API.
+- `@pkistudio/dereditor/core`: Core API alias.
+- `@pkistudio/dereditor/viewer`: browser viewer API.
+- `@pkistudio/dereditor/oid-resolver`: bundled OID resolver API.
+
+```js
+const dereditor = require('@pkistudio/dereditor');
+
+const document = dereditor.parseInput(
+  new Uint8Array([0x30, 0x03, 0x02, 0x01, 0x01])
+);
+
+console.log(dereditor.serializeTree(document.nodes));
+```
+
+## License
+
+DerEditor is licensed under the MIT License. See [LICENSE](LICENSE).

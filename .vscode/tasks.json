@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start dereditor server",
+      "type": "shell",
+      "command": "node app/server.js",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
