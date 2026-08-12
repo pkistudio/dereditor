@@ -10,7 +10,7 @@ Current version: 0.1.0
 
 DerEditor contains its parser, serializer, encoder, viewer, OID resolver, and OID data in this repository. It has no runtime or development package dependencies and does not require another PkiStudio repository.
 
-Wiki integration, social release announcements, and npm publication are intentionally outside the initial repository setup.
+Wiki integration and social release announcements remain outside the repository. npm publication uses a separately confirmed manual workflow and never follows a GitHub Release automatically.
 
 ## Features
 
@@ -28,6 +28,7 @@ Wiki integration, social release announcements, and npm publication are intentio
 - [Feature specification](docs/feature-specification.md)
 - [API specification](docs/api-specification.md)
 - [Release process](docs/release-process.md)
+- [npm publishing](docs/npm-publishing.md)
 
 ## Local development
 

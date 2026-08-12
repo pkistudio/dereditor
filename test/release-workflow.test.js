@@ -46,9 +46,41 @@ test('requires a manual workflow dispatch and explicit RELEASE confirmation', ()
 
 test('keeps release documentation and lock metadata at the package version', () => {
   const releaseProcess = fs.readFileSync(path.join(rootDir, 'docs/release-process.md'), 'utf8');
+  const npmPublishing = fs.readFileSync(path.join(rootDir, 'docs/npm-publishing.md'), 'utf8');
   const releaseProcessVersion = releaseProcess.match(/^Version: (\S+)[ \t]*$/m)[1];
+  const npmPublishingVersion = npmPublishing.match(/^Version: (\S+)[ \t]*$/m)[1];
 
   assert.equal(releaseProcessVersion, packageJson.version);
+  assert.equal(npmPublishingVersion, packageJson.version);
   assert.equal(packageLock.version, packageJson.version);
   assert.equal(packageLock.packages[''].version, packageJson.version);
+});
+
+test('publishes npm packages only through a separately confirmed manual workflow', () => {
+  const workflow = fs.readFileSync(path.join(rootDir, '.github/workflows/npm-publish.yml'), 'utf8');
+
+  assert.match(workflow, /^  workflow_dispatch:$/m);
+  assert.match(workflow, /CONFIRMATION.*\n[\s\S]*!= "NPM_RELEASE"/);
+  assert.doesNotMatch(workflow, /^  (push|release|schedule):$/m);
+  assert.match(workflow, /name: npm\n/);
+  assert.match(workflow, /contents: read/);
+  assert.match(workflow, /id-token: write/);
+  assert.match(workflow, /node-version: 24/);
+  assert.match(workflow, /npm@11\.19\.0/);
+  assert.match(workflow, /gh release view/);
+  assert.match(workflow, /ref: \$\{\{ steps\.version\.outputs\.publish_version \}\}/);
+  assert.match(workflow, /npm publish --access public/);
+  assert.doesNotMatch(workflow, /prepare-release\.js apply|git (?:commit|tag|push)/);
+});
+
+test('keeps npm publishing scoped to the pkistudio user package', () => {
+  const workflow = fs.readFileSync(path.join(rootDir, '.github/workflows/npm-publish.yml'), 'utf8');
+  const npmPublishing = fs.readFileSync(path.join(rootDir, 'docs/npm-publishing.md'), 'utf8');
+
+  assert.equal(packageJson.name, '@pkistudio/dereditor');
+  assert.match(workflow, /@pkistudio\/dereditor/);
+  assert.match(npmPublishing, /npm user `pkistudio`/);
+  assert.match(npmPublishing, /an npm organization is not required/);
+  assert.match(npmPublishing, /Workflow filename \| `npm-publish\.yml`/);
+  assert.match(npmPublishing, /Environment name \| `npm`/);
 });

@@ -44,7 +44,7 @@ After confirmation, the workflow:
 5. creates an annotated tag whose name is exactly the version number; and
 6. creates a GitHub Release with the same version-only title and an empty description.
 
-The workflow does not publish to npm, update a Wiki, or post to social media.
+The workflow does not publish to npm, update a Wiki, or post to social media. npm publication is a separately confirmed operation documented in [DerEditor npm Publishing](npm-publishing.md).
 
 ## Display format
 

@@ -96,6 +96,7 @@ function applyVersion(version) {
   for (const relativePath of [
     'docs/api-specification.md',
     'docs/feature-specification.md',
+    'docs/npm-publishing.md',
     'docs/release-process.md',
     'manuals/dereditor-developer-guide.md',
     'manuals/dereditor-user-manual.md'

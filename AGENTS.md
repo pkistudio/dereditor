@@ -18,8 +18,10 @@ Key files:
 - `manuals/dereditor-developer-guide.md`: package consumption and application-integration instructions.
 - `test/dereditor-api.test.js`: public API and documentation-contract tests.
 - `.github/workflows/release.yml`: confirmed, manually dispatched GitHub Release workflow.
+- `.github/workflows/npm-publish.yml`: separately confirmed npm publication workflow.
 - `scripts/prepare-release.js`: semantic version resolution and metadata synchronization.
 - `docs/release-process.md`: release authorization, versioning, and display rules.
+- `docs/npm-publishing.md`: npm user scope, authentication, and publication procedure.
 
 ## Development commands
 
@@ -49,7 +51,7 @@ Run `node app/server.js` when browser verification is needed.
 - Use plain JavaScript and avoid adding a bundler, transpiler, or framework without a specific need.
 - Keep version metadata synchronized in `package.json`, `app/static/dereditor-core.js`, `app/static/dereditor.js`, `README.md`, and the files under `docs/` and `manuals/`.
 - Use `dereditor` for filenames and DOM attributes, and `DerEditor` for the product and JavaScript globals.
-- Keep Wiki, npm publishing, and social-release automation out of the repository until explicitly requested.
+- Keep Wiki and social-release automation out of the repository until explicitly requested.
 
 ## Release policy
 
@@ -58,3 +60,8 @@ Run `node app/server.js` when browser verification is needed.
 - Use the manually dispatched `.github/workflows/release.yml` workflow for GitHub Releases and supply its required `RELEASE` confirmation.
 - Accept an exact `X.Y.Z` version when requested. Without an exact version, use `0.1.0` for the first release or apply the requested `patch`, `minor`, or `major` increment to the latest stable GitHub Release.
 - Keep the Git tag and GitHub Release title to the bare version number, without a `v` prefix or product-name suffix.
+- Never infer npm publication authorization from GitHub Release authorization. Publish to npm only when the requester explicitly includes npm publication or separately confirms it.
+- Publish `@pkistudio/dereditor` under the npm user scope `pkistudio`; no npm organization is used.
+- Use the separately dispatched `.github/workflows/npm-publish.yml` workflow and require its exact `NPM_RELEASE` confirmation.
+- Derive npm versions only from an existing stable GitHub Release. The npm workflow must not calculate versions, change files, commit, or create tags.
+- Prefer npm Trusted Publishing through the GitHub `npm` environment. Permit `token-bootstrap` only for the first publication, then remove and revoke `NPM_TOKEN`.
