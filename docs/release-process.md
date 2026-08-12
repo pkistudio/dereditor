@@ -1,6 +1,6 @@
 # DerEditor Release Process
 
-Version: 0.1.2
+Version: 0.1.3
 
 ## Release policy
 

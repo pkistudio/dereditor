@@ -1,6 +1,6 @@
 # DerEditor Developer Guide
 
-Version: 0.1.2
+Version: 0.1.3
 Last updated: 2026-08-12
 
 ## 1. Purpose
@@ -46,7 +46,7 @@ npm pack
 Then install the generated archive from the consuming project:
 
 ```sh
-npm install /absolute/path/to/pkistudio-dereditor-0.1.2.tgz
+npm install /absolute/path/to/pkistudio-dereditor-0.1.3.tgz
 ```
 
 Use `npm pack --dry-run` to inspect the files that would be included without creating an archive.
