@@ -160,7 +160,7 @@ jobs:
             echo "The npm environment secret NPM_TOKEN is required for token-bootstrap." >&2
             exit 1
           fi
-          npm publish --access public --provenance
+          npm publish --access public
 
       - name: Verify npm publication
         env:

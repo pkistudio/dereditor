@@ -70,6 +70,7 @@ test('publishes npm packages only through a separately confirmed manual workflow
   assert.match(workflow, /gh release view/);
   assert.match(workflow, /ref: \$\{\{ steps\.version\.outputs\.publish_version \}\}/);
   assert.match(workflow, /npm publish --access public/);
+  assert.doesNotMatch(workflow, /npm publish[^\n]*--provenance/);
   assert.doesNotMatch(workflow, /prepare-release\.js apply|git (?:commit|tag|push)/);
 });
 
@@ -83,4 +84,6 @@ test('keeps npm publishing scoped to the pkistudio user package', () => {
   assert.match(npmPublishing, /an npm organization is not required/);
   assert.match(npmPublishing, /Workflow filename \| `npm-publish\.yml`/);
   assert.match(npmPublishing, /Environment name \| `npm`/);
+  assert.match(npmPublishing, /private repository/);
+  assert.match(npmPublishing, /provenance is not generated/);
 });

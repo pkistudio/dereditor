@@ -64,7 +64,7 @@ Then:
 3. revoke the temporary granular token on npmjs.com; and
 4. set the npm package's publishing access to require 2FA and disallow tokens.
 
-The workflow grants only `contents: read` and `id-token: write`, runs on a GitHub-hosted runner, and installs an npm CLI version that supports OIDC. Trusted Publishing automatically supplies package provenance.
+The workflow grants only `contents: read` and `id-token: write`, runs on a GitHub-hosted runner, and installs an npm CLI version that supports OIDC. Trusted Publishing can authenticate publication from this private repository, but npm provenance is not generated because provenance supports only public source repositories. The token bootstrap path likewise publishes without the `--provenance` flag.
 
 ## Workflow checks
 
