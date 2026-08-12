@@ -1,6 +1,6 @@
 # DerEditor API Specification
 
-Version: 0.1.1
+Version: 0.1.2
 Last updated: 2026-08-12
 
 ## 1. Overview
@@ -60,7 +60,7 @@ console.log(core.getNodeBytes(document.nodes, integer.id));
 
 #### `VERSION`
 
-The package and Core API version string. The current value is `0.1.1`.
+The package and Core API version string. The current value is `0.1.2`.
 
 #### `CLASS_NAMES`
 

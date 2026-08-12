@@ -1,6 +1,6 @@
 # DerEditor npm Publishing
 
-Version: 0.1.1
+Version: 0.1.2
 
 ## Package identity
 
