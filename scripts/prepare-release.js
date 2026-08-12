@@ -95,6 +95,7 @@ function applyVersion(version) {
 
   for (const relativePath of [
     'docs/api-specification.md',
+    'docs/development-process.md',
     'docs/feature-specification.md',
     'docs/npm-publishing.md',
     'docs/release-process.md',

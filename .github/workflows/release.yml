@@ -105,8 +105,8 @@ jobs:
           if ! git diff --quiet; then
             git add package.json package-lock.json README.md \
               app/static/dereditor-core.js app/static/dereditor.js \
-              docs/api-specification.md docs/feature-specification.md docs/npm-publishing.md \
-              docs/release-process.md \
+              docs/api-specification.md docs/development-process.md \
+              docs/feature-specification.md docs/npm-publishing.md docs/release-process.md \
               manuals/dereditor-developer-guide.md manuals/dereditor-user-manual.md
             git commit -m "Release $RELEASE_VERSION"
             git push origin "HEAD:$DEFAULT_BRANCH"
