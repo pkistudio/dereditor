@@ -76,6 +76,7 @@ The package manifest reserves the following local/self-reference entry points fo
 - `@pkistudio/dereditor/core`: Core API alias.
 - `@pkistudio/dereditor/viewer`: browser viewer API.
 - `@pkistudio/dereditor/oid-resolver`: bundled OID resolver API.
+- `@pkistudio/dereditor/dereditor.ico`: DerEditor application icon asset.
 - `@pkistudio/dereditor/pkistudio.ico`: shared PkiStudio product-family icon asset.
 
 ```js
@@ -88,13 +89,14 @@ const document = dereditor.parseInput(
 console.log(dereditor.serializeTree(document.nodes));
 ```
 
-Resolve the shared PkiStudio icon from a CommonJS consumer with:
+Resolve the DerEditor or shared PkiStudio icon from a CommonJS consumer with:
 
 ```js
+const dereditorIconPath = require.resolve('@pkistudio/dereditor/dereditor.ico');
 const pkistudioIconPath = require.resolve('@pkistudio/dereditor/pkistudio.ico');
 ```
 
-Bundlers that support importing binary assets can use the same package subpath as an asset import. The `.ico` file is an asset and is not intended to be executed with `require()`.
+Bundlers that support importing binary assets can use the same package subpaths as asset imports. The `.ico` files are assets and are not intended to be executed with `require()`.
 
 ## License
 

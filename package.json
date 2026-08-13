@@ -10,6 +10,7 @@
   "exports": {
     ".": "./app/static/dereditor-core.js",
     "./core": "./app/static/dereditor-core.js",
+    "./dereditor.ico": "./app/static/dereditor.ico",
     "./oid-resolver": "./app/static/oid-resolver.js",
     "./pkistudio.ico": "./pkistudio.ico",
     "./viewer": "./app/static/dereditor.js"

@@ -1,7 +1,7 @@
 # DerEditor Developer Guide
 
 Version: 0.1.3
-Last updated: 2026-08-12
+Last updated: 2026-08-13
 
 ## 1. Purpose
 
@@ -19,6 +19,7 @@ For the complete API contract, see the [API specification](../docs/api-specifica
 | `@pkistudio/dereditor/core` | Core API alias | Same as Core |
 | `@pkistudio/dereditor/viewer` | Viewer API | Safe to import without a DOM; `init()` requires a browser DOM |
 | `@pkistudio/dereditor/oid-resolver` | Bundled OID resolver | CommonJS or a compatible bundler |
+| `@pkistudio/dereditor/dereditor.ico` | DerEditor application icon asset | Asset resolver, copier, or bundler |
 | `@pkistudio/dereditor/pkistudio.ico` | Shared PkiStudio product-family icon asset | Asset resolver, copier, or bundler |
 
 The package is build-free. The published-style package contents include the Core, Viewer, standalone HTML, DerEditor favicon, OID resolver and dictionary, shared PkiStudio icon, specifications, and manuals.
@@ -439,20 +440,22 @@ const instance = viewer.init({
 
 For build-free script-tag integration, the Viewer normally fetches `oids.json` from `oidUrl`. Failure to load it produces a warning but does not prevent parsing or editing.
 
-## 10. Shared PkiStudio icon asset
+## 10. Icon assets
 
-The DerEditor application continues to use `dereditor.ico` as its own favicon. The package separately exposes the shared product-family icon as `@pkistudio/dereditor/pkistudio.ico` for consuming applications.
+The package exposes the DerEditor application icon as `@pkistudio/dereditor/dereditor.ico` and the shared product-family icon as `@pkistudio/dereditor/pkistudio.ico` for consuming applications.
 
 ### 10.1 Resolve from CommonJS
 
 ```js
-const iconPath = require.resolve('@pkistudio/dereditor/pkistudio.ico');
+const dereditorIconPath = require.resolve('@pkistudio/dereditor/dereditor.ico');
+const pkistudioIconPath = require.resolve('@pkistudio/dereditor/pkistudio.ico');
 ```
 
 ### 10.2 Resolve from an ES module
 
 ```js
-const iconUrl = import.meta.resolve('@pkistudio/dereditor/pkistudio.ico');
+const dereditorIconUrl = import.meta.resolve('@pkistudio/dereditor/dereditor.ico');
+const pkistudioIconUrl = import.meta.resolve('@pkistudio/dereditor/pkistudio.ico');
 ```
 
 ### 10.3 Use with a bundler
@@ -460,12 +463,12 @@ const iconUrl = import.meta.resolve('@pkistudio/dereditor/pkistudio.ico');
 An asset-aware bundler may support a URL import such as:
 
 ```js
-import pkistudioIconUrl from '@pkistudio/dereditor/pkistudio.ico';
+import dereditorIconUrl from '@pkistudio/dereditor/dereditor.ico';
 
-document.querySelector('link[rel="icon"]').href = pkistudioIconUrl;
+document.querySelector('link[rel="icon"]').href = dereditorIconUrl;
 ```
 
-The exact syntax depends on the bundler. The `.ico` file is binary data and must not be executed with native `require()`.
+Use `@pkistudio/dereditor/pkistudio.ico` instead when the consuming application should display the shared PkiStudio icon. The exact syntax depends on the bundler. The `.ico` files are binary data and must not be executed with native `require()`.
 
 ## 11. New-window integration
 
@@ -535,7 +538,7 @@ The supported integration surface consists of:
 - Core exports and data structures documented in the API specification.
 - Viewer initialization options and instance members documented in the API specification.
 - The OID Resolver exports.
-- The exported shared icon subpath.
+- The exported icon subpaths.
 
 The following are internal and should not be treated as stable integration contracts:
 
