@@ -224,6 +224,17 @@ test('exports the shared PkiStudio icon as a package asset', () => {
   assert.deepEqual(Array.from(iconBytes.subarray(0, 4)), [0x00, 0x00, 0x01, 0x00]);
 });
 
+test('exports the DerEditor icon as a package asset', () => {
+  const iconPath = require.resolve('@pkistudio/dereditor/dereditor.ico');
+  const iconBytes = fs.readFileSync(iconPath);
+
+  assert.equal(iconPath, path.join(rootDir, 'app/static/dereditor.ico'));
+  assert.equal(packageJson.exports['./dereditor.ico'], './app/static/dereditor.ico');
+  assert.ok(packageJson.files.includes('app/static/dereditor.ico'));
+  assert.equal(iconBytes.length, 24542);
+  assert.deepEqual(Array.from(iconBytes.subarray(0, 4)), [0x00, 0x00, 0x01, 0x00]);
+});
+
 test('uses DerEditor names for browser globals and integration hooks', () => {
   const coreSource = fs.readFileSync(path.join(rootDir, 'app/static/dereditor-core.js'), 'utf8');
   const viewerSource = fs.readFileSync(path.join(rootDir, 'app/static/dereditor.js'), 'utf8');

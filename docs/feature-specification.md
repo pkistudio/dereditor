@@ -1,6 +1,6 @@
 # DerEditor Feature Specification
 
-Version: 0.1.3
+Version: 0.1.4
 Last updated: 2026-08-12
 
 ## 1. Purpose
