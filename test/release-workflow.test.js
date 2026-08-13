@@ -43,6 +43,9 @@ test('requires a manual workflow dispatch and explicit RELEASE confirmation', ()
   assert.match(workflow, /--title "\$RELEASE_VERSION"/);
   assert.match(workflow, /--notes ""/);
   assert.match(workflow, /Require pre-merged version metadata/);
+  assert.match(workflow, /git config user\.name "github-actions\[bot\]"/);
+  assert.match(workflow, /git config user\.email "41898282\+github-actions\[bot\]@users\.noreply\.github\.com"/);
+  assert.ok(workflow.indexOf('git config user.name') < workflow.indexOf('git tag --annotate'));
   assert.doesNotMatch(workflow, /git commit|HEAD:\$DEFAULT_BRANCH/);
 });
 
