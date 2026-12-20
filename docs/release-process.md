@@ -12,6 +12,8 @@ A release may proceed only when either:
 - the requester explicitly asks to include the release in another operation; or
 - the requester separately confirms that the prepared version should be released.
 
+Merging a version increase triggers all three publication stages. Outside the module-impacting merge sequence, require explicit npm authorization before merging an increase.
+
 An explicit merge request proceeds without an additional approval prompt. Before changing the version, the agent classifies the PR paths with `scripts/release-impact.js`. If no module-impacting path changed, the PR is merged without changing the version or dispatching either release workflow. For a module-impacting PR, the agent applies the new version on the Issue branch and validates it; an exact requested version or requested increment takes precedence, otherwise the next patch version is used. The complete procedure is documented in [DerEditor Development Process](development-process.md).
 
 Merge-only pull requests include documentation, manuals, tests, journals, CI/workflows, process rules, and development tooling when no runtime or public package contract path changes.
@@ -36,14 +38,16 @@ after deployment.
 
 ## Automatic publication
 
-**Pages and GitHub Release** (`pages.yml`) handles the complete sequence.
+**Pages, GitHub Release and npm** (`npm-publish.yml`) calls `pages.yml` and
+continues to npm after successful verification.
 
 | Event | Result |
 | --- | --- |
-| Pull request to `main` | Validate the site and inspect the `pki-downloads-*` artifact. No publication. |
+| Pull request to `main` | Validate the site and inspect `pki-downloads-*` and `npm-package-*`. No publication. |
 | Push to `main` with the same version | Deploy and verify Pages only. |
-| Push to `main` with a higher stable version | Verify Pages, publish the GitHub Release and check the public downloads. |
+| Push to `main` with a higher stable version | Verify Pages, publish and verify the GitHub Release, then publish and verify npm. |
 | Manual run of `pages.yml` on `main` | Redeploy and verify Pages only. |
+| Manual run of `npm-publish.yml` on `main` | Confirm `NPM_RELEASE` for npm-only recovery of an existing release. |
 
 The build checks version markers against `package.json`. The workflow compares
 that version with the version at the commit before the push. It rejects a
@@ -59,7 +63,8 @@ generated notes, a link to Pages, `DerEditor-offline.zip` and `SHA256SUMS.txt`.
 The ZIP preserves the site layout and includes a checksum manifest and
 `README-offline.txt`. Extract it and follow the local server instructions.
 The workflow checks the draft assets before publishing and downloads them again
-to verify their bytes. npm publication remains a separate operation.
+to verify their bytes. Only then can the npm job publish the staged tarball.
+It checks the registry integrity, public download and `latest` tag.
 
 ## Recovery
 
@@ -77,6 +82,7 @@ run. Never move a published tag. Correct a published build with a new version.
 
 ## npm publication
 
-During an explicitly requested merge of a module-impacting change, dispatch
-the separate npm workflow after the GitHub Release succeeds. Apply the
-[existing npm authorization and publishing rules](npm-publishing.md).
+The same run publishes the tested tarball using Trusted Publishing. No
+additional dispatch is needed on the normal path. A manual `release.yml` run
+recovers Pages and the GitHub Release only. Check the existing release and
+follow the [npm recovery procedure](npm-publishing.md) if needed.

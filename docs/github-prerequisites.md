@@ -14,14 +14,13 @@ Under **Settings → General → Pull Requests**, enable **Allow merge commits**
 
 ## GitHub Actions
 
-Allow the GitHub-owned actions used by the workflows and the commit-pinned
-`pkistudio/managedrules/actions/stage-pages` action and
-`pkistudio/managedrules/.github/workflows/pages-release.yml` workflow.
-Update both pins together after review. A PR can only build and package.
-The deployment job needs `contents: read`, `pages: write` and `id-token: write`.
-Only the release job uses `contents: write` to publish the tag and release.
-The automatic path uses the job's scoped token and needs no personal access
-token. The separate npm workflow uses OIDC for Trusted Publishing.
+Allow the GitHub-owned actions and the commit-pinned `pkistudio/managedrules`
+workflow `.github/workflows/pages-release.yml` and actions `stage-pages`,
+`stage-npm` and `publish-npm`. Review and update all pins together.
+Pull requests can only validate and package. The Pages job uses `pages: write`
+and OIDC. Only the GitHub Release job uses `contents: write`. The npm job has
+`contents: read` and `id-token: write`, runs in the `npm` environment, and
+uses Trusted Publishing. The automatic path needs no personal access token.
 
 Keep the scoped workflow permissions enabled under **Settings → Actions → General**. No PR creation or approval permission is required.
 
@@ -29,7 +28,7 @@ Keep the scoped workflow permissions enabled under **Settings → Actions → Ge
 
 Open **Settings → Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**. Do not select **Deploy from a branch** and do not create a `gh-pages` branch; `.github/workflows/pages.yml` uploads only `app/static/` as the Pages artifact.
 
-The workflow runs after every push to `main`, validates the repository, deploys the static application, and downloads every public file to compare it byte-for-byte with `app/static/`. Its expected public URL is:
+`npm-publish.yml` calls this workflow after every push to `main`, validates the repository, deploys the static application, and downloads every public file to compare it byte-for-byte with `app/static/`. Its expected public URL is:
 
 ```text
 https://pkistudio.github.io/dereditor/
@@ -94,13 +93,13 @@ The standard Codespaces repository token continues to handle Git operations. The
 
 Under **Settings → Environments**, create an environment whose name is exactly `npm` and configure:
 
-- **Deployment branches and tags**: select branches and tags, then allow branch `main`;
+- **Deployment branches and tags**: select branches and tags, then allow only branch `main` with no tag rules;
 - **Required reviewers**: none;
 - **Wait timer**: none;
 - **Custom protection rules**: none unless they complete without human approval; and
-- **Environment secrets**: no `NPM_TOKEN` after Trusted Publishing has been verified.
+- **Environment secrets**: none.
 
-The npm workflow is dispatched from `main` and later checks out the release tag, so the environment branch rule must allow `main`, not only numeric tags. Required reviewers or a wait timer would intentionally pause the workflow and conflict with the no-additional-approval merge sequence. See [Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+Automatic npm publication and confirmed recovery both run from `main`. Recovery checks out the release tag only in a read-only job. Required reviewers or a wait timer would intentionally pause the workflow and conflict with the no-additional-approval merge sequence. See [Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
 
 ## npm Trusted Publishing
 
@@ -114,7 +113,7 @@ In the npmjs.com settings for `@pkistudio/dereditor`, configure the GitHub Actio
 | Environment name | `npm` |
 | Allowed action | `npm publish` |
 
-Trusted Publishing requires a GitHub-hosted runner, `id-token: write`, a matching workflow identity, and a supported npm CLI. These are already declared by `.github/workflows/npm-publish.yml`. npm documents the requirements in [Trusted publishing for npm packages](https://docs.npmjs.com/trusted-publishers/).
+Trusted Publishing requires a GitHub-hosted runner, `id-token: write`, a matching workflow identity, and a supported npm CLI. The product workflow and pinned publishing action provide these requirements. npm documents the requirements in [Trusted publishing for npm packages](https://docs.npmjs.com/trusted-publishers/).
 
 After Trusted Publishing succeeds:
 
