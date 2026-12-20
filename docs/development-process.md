@@ -77,12 +77,12 @@ When `releaseRequired` is `true`:
 3. apply the version to the Issue branch with `node scripts/prepare-release.js apply <version>`;
 4. rerun validation, commit and push the version changes, and wait for required PR checks;
 5. mark the Draft PR ready and merge it into `main`;
-6. wait for `.github/workflows/pages.yml` to validate, deploy `app/static/`, and verify the public files for the exact merged commit;
+6. wait for `npm-publish.yml` to call `pages.yml` to validate, deploy `app/static/`, and verify the public files for the exact merged commit;
 7. verify `https://pkistudio.github.io/dereditor/` is reachable and perform a browser smoke test when public application behavior changed;
 8. verify that the same run published the exact version, tag and checked downloads automatically after the successful `github-pages` deployment,
-9. dispatch `.github/workflows/npm-publish.yml` for the same version with Trusted Publishing and confirmation `NPM_RELEASE`; and
+9. verify that the same run published the staged package with Trusted Publishing after checking the GitHub Release downloads, and
 10. verify the npm version, `latest` tag, installable package API, and packaged icon.
 
-The version increase in the approved PR triggers publication. For recovery only, use `.github/workflows/release.yml` on `main` with the committed version and confirmation `RELEASE`. It calls the full Pages workflow again. The separate npm workflow still requires `NPM_RELEASE`.
+The version increase in the approved PR triggers publication. For recovery only, use `.github/workflows/release.yml` on `main` with the committed version and confirmation `RELEASE`. It calls the full Pages workflow again. For authorized npm-only recovery, dispatch `.github/workflows/npm-publish.yml` on `main` with the existing stable version and confirmation `NPM_RELEASE`.
 
 If any required check or publication step fails, stop claiming forward progress, preserve already published immutable artifacts, and diagnose the failure. Apply recoverable fixes through the same Issue branch and PR whenever the PR has not yet been merged. Report any partial release state clearly.

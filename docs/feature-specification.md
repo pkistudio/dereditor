@@ -259,4 +259,4 @@ The following are outside the scope of the current version:
 - Digital signature verification or re-signing
 - Server-side transmission or storage of loaded files
 - Multi-user collaborative editing
-- Automatic publication operations, Wiki updates, or social-media notifications; the separate npm workflow requires explicit confirmation and is an operational concern rather than Viewer functionality
+- Delivery through GitHub Pages, GitHub Releases and npm, Wiki updates, or social-media notifications

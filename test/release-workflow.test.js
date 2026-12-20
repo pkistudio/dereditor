@@ -73,22 +73,50 @@ test('keeps release documentation and lock metadata at the package version', () 
   assert.equal(packageLock.packages[''].version, packageJson.version);
 });
 
-test('publishes npm packages only through a separately confirmed manual workflow', () => {
+test('publishes the staged npm artifact only after verified delivery or confirmed recovery', () => {
   const workflow = fs.readFileSync(path.join(rootDir, '.github/workflows/npm-publish.yml'), 'utf8');
-
-  assert.match(workflow, /^  workflow_dispatch:$/m);
-  assert.match(workflow, /CONFIRMATION.*\n[\s\S]*!= "NPM_RELEASE"/);
-  assert.doesNotMatch(workflow, /^  (push|release|schedule):$/m);
-  assert.match(workflow, /name: npm\n/);
-  assert.match(workflow, /contents: read/);
-  assert.match(workflow, /id-token: write/);
-  assert.match(workflow, /node-version: 24/);
-  assert.match(workflow, /npm@11\.19\.0/);
-  assert.match(workflow, /gh release view/);
-  assert.match(workflow, /ref: \$\{\{ steps\.version\.outputs\.publish_version \}\}/);
-  assert.match(workflow, /npm publish --access public/);
-  assert.doesNotMatch(workflow, /npm publish[^\n]*--provenance/);
-  assert.doesNotMatch(workflow, /prepare-release\.js apply|git (?:commit|tag|push)/);
+  const pages = fs.readFileSync(path.join(rootDir, '.github/workflows/pages.yml'), 'utf8');
+  const [setup, publish] = workflow.split('\n  publish:\n');
+  assert.ok(setup && publish);
+  assert.match(setup, /^  push:\n    branches: \[main\]$/m);
+  assert.match(setup, /^  pull_request:\n    branches: \[main\]$/m);
+  assert.doesNotMatch(workflow, /^  (release|pull_request_target|workflow_run|schedule):/m);
+  assert.match(setup, /uses: \.\/\.github\/workflows\/pages\.yml\n    with:\n      release_version: ''/);
+  assert.match(setup, /cancel-in-progress: false/);
+  assert.match(setup, /^  workflow_dispatch:$/m);
+  const recovery = setup.split('\n  recover:\n')[1];
+  assert.ok(recovery);
+  assert.doesNotMatch(recovery, /: write|environment:/);
+  assert.match(recovery, /"\$CONFIRMATION" != "NPM_RELEASE"/);
+  assert.match(recovery, /"\$AUTHENTICATION" != "trusted"/);
+  assert.match(recovery, /gh release view/);
+  assert.match(recovery, /\.isDraft == false and \.isPrerelease == false/);
+  assert.match(recovery, /ref: refs\/tags\/\$\{\{ steps\.release\.outputs\.version \}\}/);
+  assert.match(recovery, /persist-credentials: false/);
+  assert.match(recovery, /npm ci[\s\S]+npm test[\s\S]+npm run check/);
+  assert.match(publish, /needs: \[delivery, recover\]/);
+  assert.match(publish, /!cancelled\(\)/);
+  assert.match(publish, /github\.repository == 'pkistudio\/dereditor'/);
+  assert.match(publish, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(publish, /github\.event_name == 'push' && needs\.delivery\.result == 'success'/);
+  assert.match(publish, /needs\.delivery\.outputs\.release-url != ''/);
+  assert.match(publish, /needs\.delivery\.outputs\.commit == github\.sha/);
+  assert.match(publish, /needs\.delivery\.outputs\.previous != needs\.delivery\.outputs\.version/);
+  assert.match(publish, /github\.event_name == 'workflow_dispatch' && needs\.recover\.result == 'success'/);
+  assert.match(publish, /inputs\.confirmation == 'NPM_RELEASE'/);
+  assert.match(publish, /contents: read\n      id-token: write/);
+  assert.match(publish, /environment:\n      name: npm/);
+  assert.match(publish, /https:\/\/www\.npmjs\.com\/package\/@pkistudio\/dereditor/);
+  assert.doesNotMatch(publish, /checkout|contents: write|run:|npm ci/);
+  assert.doesNotMatch(workflow, /secrets\.|token-bootstrap|NPM_TOKEN|NODE_AUTH_TOKEN|npm publish|git (commit|tag|push)/);
+  const stage = pages.match(/uses: pkistudio\/managedrules\/actions\/stage-pages@([a-f0-9]{40})$/m);
+  assert.ok(stage && stage[1]);
+  assert.ok(pages.includes('actions/stage-npm@' + stage[1] + '\n'));
+  assert.ok(recovery.includes('actions/stage-npm@' + stage[1] + '\n'));
+  assert.ok(publish.includes('actions/publish-npm@' + stage[1] + '\n'));
+  for (const output of ['version', 'release-url', 'npm-id', 'integrity', 'commit']) {
+    assert.ok(publish.includes('needs.delivery.outputs.' + output + ' || needs.recover.outputs.' + output));
+  }
 });
 
 test('keeps npm publishing scoped to the pkistudio user package', () => {

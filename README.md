@@ -16,7 +16,7 @@ Documents opened in the public application are parsed and edited locally in the 
 
 DerEditor contains its parser, serializer, encoder, viewer, OID resolver, and OID data in this repository. It has no runtime or development package dependencies and runs independently of other PkiStudio repositories. Distribution uses the pinned PKI Studio workflow described in the [release process](docs/release-process.md).
 
-Wiki integration and social release announcements remain outside the repository. npm publication uses a separately confirmed manual workflow and never follows a GitHub Release automatically.
+Wiki integration and social release announcements remain outside the repository. An approved version increase on `main` deploys Pages, publishes the GitHub Release and then publishes the tested npm package using Trusted Publishing.
 
 ## Features
 
@@ -70,7 +70,7 @@ The DER inspector can edit an existing node's identifier class and tag index. Be
 
 ## Module API
 
-The package manifest reserves the following local/self-reference entry points for future npm publication:
+The published package provides the following entry points.
 
 - `@pkistudio/dereditor`: Core API.
 - `@pkistudio/dereditor/core`: Core API alias.

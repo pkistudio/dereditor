@@ -19,7 +19,7 @@ Key files:
 - `test/dereditor-api.test.js`: public API and documentation-contract tests.
 - `.github/workflows/release.yml`: confirmed manual recovery through the Pages workflow.
 - `.github/workflows/pages.yml`: PR distribution previews, verified default-branch Pages deployment and automatic GitHub Releases on version increases.
-- `.github/workflows/npm-publish.yml`: separately confirmed npm publication workflow.
+- `.github/workflows/npm-publish.yml` orchestrates delivery through Pages, GitHub Release and npm, with confirmed npm-only recovery.
 - `.github/workflows/ci.yml`: pull-request and default-branch validation workflow.
 - `scripts/prepare-release.js`: semantic version resolution and metadata synchronization.
 - `scripts/release-impact.js`: deterministic module-change classification for merge-time release decisions.
@@ -76,13 +76,13 @@ Run `node app/server.js` when browser verification is needed.
 
 - Never infer merge or release authorization from a request to implement, commit, push, or create a pull request.
 - An explicit request to merge authorizes merging without an additional approval prompt. It authorizes versioning, GitHub Release creation, and npm publication only when `scripts/release-impact.js` reports module-impacting changes. A merge-only change must keep the current version and must not create either release.
-- For an authorized release, prepare the version on the Issue branch. Merging an increase into `main` runs `.github/workflows/pages.yml` through GitHub Release publication. Verify the exact commit, public files and release downloads before npm publication.
+- For an authorized release, prepare the version on the Issue branch. Merging an increase into `main` runs `.github/workflows/npm-publish.yml`. Verify the exact Pages deployment, release tag and downloads, then verify npm integrity and `latest` in the same run.
 - Use `.github/workflows/release.yml` with confirmation `RELEASE` only for authorized recovery. It reruns the full Pages and Release workflow. A missing or unsuccessful Pages deployment blocks the release.
 
 - Accept an exact `X.Y.Z` version when requested. Without an exact version, use `0.1.0` for the first release or apply the requested `patch`, `minor`, or `major` increment to the latest stable GitHub Release.
 - Keep the Git tag and GitHub Release title to the bare version number, without a `v` prefix or product-name suffix.
 - Outside the merge-and-release sequence, never infer npm publication authorization from GitHub Release authorization. Publish to npm only when the requester explicitly includes npm publication or separately confirms it.
 - Publish `@pkistudio/dereditor` under the npm user scope `pkistudio`; no npm organization is used.
-- Use the separately dispatched `.github/workflows/npm-publish.yml` workflow and require its exact `NPM_RELEASE` confirmation.
-- Derive npm versions only from an existing stable GitHub Release. The npm workflow must not calculate versions, change files, commit, or create tags.
-- Prefer npm Trusted Publishing through the GitHub `npm` environment. Permit `token-bootstrap` only for the first publication, then remove and revoke `NPM_TOKEN`.
+- Use manual dispatch of `.github/workflows/npm-publish.yml` only for authorized npm recovery. Require the exact `NPM_RELEASE` confirmation.
+- The npm job must publish only the tested package for an existing stable GitHub Release. It must not calculate versions, change files, commit, or create tags.
+- Use npm Trusted Publishing through the GitHub `npm` environment restricted to branch `main`. No npm publishing token is needed.
