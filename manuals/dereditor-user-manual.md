@@ -1,6 +1,6 @@
 # DerEditor User Manual
 
-Version: 0.1.4
+Version: 0.1.5
 Last updated: 2026-08-12
 
 ## 1. Introduction
