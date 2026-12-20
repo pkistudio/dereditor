@@ -79,10 +79,10 @@ When `releaseRequired` is `true`:
 5. mark the Draft PR ready and merge it into `main`;
 6. wait for `.github/workflows/pages.yml` to validate, deploy `app/static/`, and verify the public files for the exact merged commit;
 7. verify `https://pkistudio.github.io/dereditor/` is reachable and perform a browser smoke test when public application behavior changed;
-8. dispatch `.github/workflows/release.yml` for the exact version with confirmation `RELEASE` and verify the GitHub Release;
+8. verify that the same run published the exact version, tag and checked downloads automatically after the successful `github-pages` deployment,
 9. dispatch `.github/workflows/npm-publish.yml` for the same version with Trusted Publishing and confirmation `NPM_RELEASE`; and
 10. verify the npm version, `latest` tag, installable package API, and packaged icon.
 
-The Release workflow independently verifies that its checked-out `main` commit has a successful `github-pages` deployment. The `RELEASE` and `NPM_RELEASE` values remain mandatory workflow safeguards for module-impacting changes. The agent supplies them because the explicit merge request is the authorization. They are not supplied for merge-only changes because those workflows are not dispatched.
+The version increase in the approved PR triggers publication. For recovery only, use `.github/workflows/release.yml` on `main` with the committed version and confirmation `RELEASE`. It calls the full Pages workflow again. The separate npm workflow still requires `NPM_RELEASE`.
 
 If any required check or publication step fails, stop claiming forward progress, preserve already published immutable artifacts, and diagnose the failure. Apply recoverable fixes through the same Issue branch and PR whenever the PR has not yet been merged. Report any partial release state clearly.

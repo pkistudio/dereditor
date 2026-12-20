@@ -14,15 +14,16 @@ Under **Settings → General → Pull Requests**, enable **Allow merge commits**
 
 ## GitHub Actions
 
-Open **Settings → Actions → General** and configure:
+Allow the GitHub-owned actions used by the workflows and the commit-pinned
+`pkistudio/managedrules/actions/stage-pages` action and
+`pkistudio/managedrules/.github/workflows/pages-release.yml` workflow.
+Update both pins together after review. A PR can only build and package.
+The deployment job needs `contents: read`, `pages: write` and `id-token: write`.
+Only the release job uses `contents: write` to publish the tag and release.
+The automatic path uses the job's scoped token and needs no personal access
+token. The separate npm workflow uses OIDC for Trusted Publishing.
 
-- **Actions permissions**: allow GitHub Actions and, at minimum, GitHub-owned actions. The workflows use `actions/checkout` and `actions/setup-node`.
-- **Workflow permissions**: select **Read and write permissions**. Each workflow still narrows its own token with its `permissions` block.
-- **Allow GitHub Actions to create and approve pull requests**: not required by the current workflows; leave it disabled unless another workflow needs it.
-
-Organization or enterprise policy can override repository settings. Confirm that it does not disable Actions, prohibit the GitHub-owned actions above, or prevent `contents: write` in `.github/workflows/release.yml`. GitHub documents these controls in [Managing GitHub Actions settings for a repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository) and the workflow-level permission syntax in [Workflow syntax for GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax).
-
-The Pages workflow additionally uses `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages`. Ensure that organization or enterprise policy permits these GitHub-owned actions.
+Keep the scoped workflow permissions enabled under **Settings → Actions → General**. No PR creation or approval permission is required.
 
 ## GitHub Pages
 
@@ -42,7 +43,7 @@ Before the first deployment, open **Settings → Environments** and create an en
 - **Custom protection rules**: none; and
 - **Environment secrets and variables**: none.
 
-Confirm under **Settings → Pages** that the site reports a successful deployment and uses HTTPS. A custom domain and `CNAME` file are not required. The Release workflow reads deployment status through the GitHub API and refuses to release a default-branch commit that does not have a successful `github-pages` deployment.
+Confirm under **Settings → Pages** that the site reports a successful deployment and uses HTTPS. A custom domain and `CNAME` file are not required. The release job depends on successful deployment and verification of the exact default-branch commit.
 
 ## `main` branch ruleset
 
@@ -55,7 +56,7 @@ When repository rulesets are available for the repository plan, open **Settings 
 
 Do not grant a general bypass unless repository administration requires one. If a tag ruleset protects numeric release tags, explicitly allow the GitHub Actions app used by the Release workflow to create them. GitHub describes PR and status-check rules in [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets).
 
-The Release workflow does not commit to `main`. A module-impacting PR must contain synchronized version metadata before merge; the workflow rejects an unsynchronized default branch before creating a tag.
+The Pages and release workflow does not commit to `main`. A module-impacting PR must contain synchronized version metadata before merge; the workflow rejects an unsynchronized default branch before creating a tag.
 
 ## Codespaces workflow-dispatch token
 

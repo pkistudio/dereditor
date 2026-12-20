@@ -17,8 +17,8 @@ Key files:
 - `manuals/dereditor-user-manual.md`: end-user operating instructions.
 - `manuals/dereditor-developer-guide.md`: package consumption and application-integration instructions.
 - `test/dereditor-api.test.js`: public API and documentation-contract tests.
-- `.github/workflows/release.yml`: confirmed, manually dispatched GitHub Release workflow.
-- `.github/workflows/pages.yml`: validated default-branch deployment to the public GitHub Pages site.
+- `.github/workflows/release.yml`: confirmed manual recovery through the Pages workflow.
+- `.github/workflows/pages.yml`: PR distribution previews, verified default-branch Pages deployment and automatic GitHub Releases on version increases.
 - `.github/workflows/npm-publish.yml`: separately confirmed npm publication workflow.
 - `.github/workflows/ci.yml`: pull-request and default-branch validation workflow.
 - `scripts/prepare-release.js`: semantic version resolution and metadata synchronization.
@@ -76,8 +76,9 @@ Run `node app/server.js` when browser verification is needed.
 
 - Never infer merge or release authorization from a request to implement, commit, push, or create a pull request.
 - An explicit request to merge authorizes merging without an additional approval prompt. It authorizes versioning, GitHub Release creation, and npm publication only when `scripts/release-impact.js` reports module-impacting changes. A merge-only change must keep the current version and must not create either release.
-- Use the manually dispatched `.github/workflows/release.yml` workflow for GitHub Releases and supply its required `RELEASE` confirmation.
-- Publish the default branch through `.github/workflows/pages.yml` before dispatching a GitHub Release. A missing or unsuccessful Pages deployment for the exact release commit blocks the release.
+- For an authorized release, prepare the version on the Issue branch. Merging an increase into `main` runs `.github/workflows/pages.yml` through GitHub Release publication. Verify the exact commit, public files and release downloads before npm publication.
+- Use `.github/workflows/release.yml` with confirmation `RELEASE` only for authorized recovery. It reruns the full Pages and Release workflow. A missing or unsuccessful Pages deployment blocks the release.
+
 - Accept an exact `X.Y.Z` version when requested. Without an exact version, use `0.1.0` for the first release or apply the requested `patch`, `minor`, or `major` increment to the latest stable GitHub Release.
 - Keep the Git tag and GitHub Release title to the bare version number, without a `v` prefix or product-name suffix.
 - Outside the merge-and-release sequence, never infer npm publication authorization from GitHub Release authorization. Publish to npm only when the requester explicitly includes npm publication or separately confirms it.

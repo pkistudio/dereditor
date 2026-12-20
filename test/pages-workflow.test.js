@@ -9,52 +9,41 @@ function read(relativePath) {
   return fs.readFileSync(path.join(rootDir, relativePath), 'utf8');
 }
 
-test('deploys only the static application from the default branch', () => {
+test('stages the checked site and delegates publication to one pinned workflow', () => {
   const workflow = read('.github/workflows/pages.yml');
-
-  assert.match(workflow, /^  push:$/m);
-  assert.match(workflow, /^      - main$/m);
-  assert.match(workflow, /^  workflow_dispatch:$/m);
-  assert.match(workflow, /github\.event\.repository\.default_branch/);
-  assert.match(workflow, /uses: actions\/configure-pages@v5/);
-  assert.match(workflow, /uses: actions\/upload-pages-artifact@v4/);
-  assert.match(workflow, /path: app\/static/);
-  assert.doesNotMatch(workflow, /path: ['"]?\.(?:\/)?['"]?\s*$/m);
-});
-
-test('validates the application before deploying it', () => {
-  const workflow = read('.github/workflows/pages.yml');
-  const uploadIndex = workflow.indexOf('uses: actions/upload-pages-artifact@v4');
-
-  assert.notEqual(uploadIndex, -1);
-  for (const command of ['run: npm ci', 'run: npm test', 'run: npm run check', 'git diff --check']) {
-    const commandIndex = workflow.indexOf(command);
-    assert.notEqual(commandIndex, -1, command);
-    assert.ok(commandIndex < uploadIndex, command);
+  const [build, publish] = workflow.split('\n  publish:\n');
+  assert.ok(build && publish, 'The build and publish jobs must be separate');
+  assert.match(build, /push:\n\s+branches:\n\s+- main/);
+  assert.match(build, /pull_request:\n\s+branches:\n\s+- main/);
+  assert.match(build, /^  workflow_dispatch:$/m);
+  assert.match(build, /^  workflow_call:$/m);
+  assert.match(build, /github\.event\.repository\.default_branch/);
+  assert.match(build, /contents: read/);
+  assert.doesNotMatch(build, /: write/);
+  assert.match(build, /fetch-depth: 0/);
+  assert.match(build, /persist-credentials: false/);
+  assert.match(build, /github\.event\.before \|\| github\.event\.pull_request\.base\.sha/);
+  const stage = build.match(/uses: pkistudio\/managedrules\/actions\/stage-pages@([a-f0-9]{40})$/m);
+  assert.ok(stage && stage[1]);
+  assert.ok(build.includes('site: app/static\n'));
+  for (const command of [
+    'node scripts/prepare-release.js apply "$version"', 'npm ci', 'npm test', 'npm run check',
+    'git diff --check', 'git diff --exit-code'
+  ]) {
+    assert.ok(build.slice(0, build.indexOf(stage[0])).includes(command), command);
   }
-});
-
-test('deploys through the protected Pages environment and verifies every file', () => {
-  const workflow = read('.github/workflows/pages.yml');
-
-  assert.match(workflow, /^  contents: read$/m);
-  assert.match(workflow, /^  pages: write$/m);
-  assert.match(workflow, /^  id-token: write$/m);
-  assert.match(workflow, /needs: build/);
-  assert.match(workflow, /name: github-pages/);
-  assert.match(workflow, /steps\.deployment\.outputs\.page_url/);
-  assert.match(workflow, /uses: actions\/deploy-pages@v4/);
-  assert.match(workflow, /find app\/static -type f/);
-  assert.match(workflow, /cmp --silent/);
-});
-
-test('blocks a release until the exact commit has a successful Pages deployment', () => {
-  const workflow = read('.github/workflows/release.yml');
-
-  assert.match(workflow, /^  deployments: read$/m);
-  assert.match(workflow, /Require successful GitHub Pages deployment/);
-  assert.match(workflow, /release_sha="\$\(git rev-parse HEAD\)"/);
-  assert.match(workflow, /deployments\?sha=\$release_sha&environment=github-pages/);
-  assert.match(workflow, /deployment_state.*\n[\s\S]*= "success"/);
-  assert.match(workflow, /does not have a successful github-pages deployment/);
+  assert.match(publish, /needs: build/);
+  assert.match(publish, /contents: write/);
+  assert.match(publish, /pages: write/);
+  assert.match(publish, /id-token: write/);
+  assert.ok(publish.includes('uses: pkistudio/managedrules/.github/workflows/pages-release.yml@' + stage[1] + '\n'));
+  assert.match(publish, /product: DerEditor$/m);
+  assert.match(publish, /tag-prefix: ''$/m);
+  assert.match(publish, /standalone: false/);
+  assert.match(publish, /version: \$\{\{ needs\.build\.outputs\.version \}\}/);
+  assert.match(publish, /previous-version: \$\{\{ needs\.build\.outputs\.previous \}\}/);
+  assert.match(publish, /requested-version: \$\{\{ inputs\.release_version \|\| '' \}\}/);
+  assert.match(publish, /index-sha256: \$\{\{ needs\.build\.outputs\.sha \}\}/);
+  assert.match(publish, /artifact-id: \$\{\{ needs\.build\.outputs\.id \}\}/);
+  assert.doesNotMatch(workflow, /gh release create|git (tag|push)|npm publish|secrets\.|pull_request_target/);
 });

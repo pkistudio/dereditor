@@ -14,7 +14,7 @@ Documents opened in the public application are parsed and edited locally in the 
 
 ## Independence
 
-DerEditor contains its parser, serializer, encoder, viewer, OID resolver, and OID data in this repository. It has no runtime or development package dependencies and does not require another PkiStudio repository.
+DerEditor contains its parser, serializer, encoder, viewer, OID resolver, and OID data in this repository. It has no runtime or development package dependencies and runs independently of other PkiStudio repositories. Distribution uses the pinned PKI Studio workflow described in the [release process](docs/release-process.md).
 
 Wiki integration and social release announcements remain outside the repository. npm publication uses a separately confirmed manual workflow and never follows a GitHub Release automatically.
 

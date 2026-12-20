@@ -4,7 +4,7 @@ Version: 0.1.4
 
 ## Release policy
 
-Releases are never triggered merely by a push or pull request. Implementing changes, committing, pushing, or opening a pull request does not authorize a merge or release.
+Prepare a version increase only for an authorized release. Implementing changes, committing, pushing a feature branch or opening a pull request does not authorize a merge or release.
 
 A release may proceed only when either:
 
@@ -16,46 +16,67 @@ An explicit merge request proceeds without an additional approval prompt. Before
 
 Merge-only pull requests include documentation, manuals, tests, journals, CI/workflows, process rules, and development tooling when no runtime or public package contract path changes.
 
-The GitHub Actions workflow adds an execution safeguard. Its `confirmation` input must be exactly `RELEASE`; any other value stops the job before repository changes are made. During an explicitly requested merge-and-release sequence, the agent supplies this value without asking for another confirmation.
+## Prepare a version
 
-The exact default-branch commit being released must also have a successful deployment to the `github-pages` environment. `.github/workflows/pages.yml` validates the repository, publishes only `app/static/`, and verifies that every public file matches the merged source. The Release workflow stops before resolving or creating a version when that deployment is missing or unsuccessful.
+On the approved Issue branch, replace `X.Y.Z` with the next stable version.
+Run the following checks before merging.
 
-## Starting a release
+```sh
+node scripts/prepare-release.js apply X.Y.Z
+npm test
+npm run check
+git diff --check
+```
 
-Open the repository's **Actions** page, select **Release**, and choose **Run workflow**. The workflow always checks out the repository's default branch.
+Review the synchronized package, Core, Viewer, README, specifications and
+manuals. Inspect the PR download and complete a browser smoke test when public
+behavior changes. Cover loading, tree display, editing, saving, OID resolution
+and new-window behavior. Verify [the live application](https://pkistudio.github.io/dereditor/)
+after deployment.
 
-Before starting it, confirm that the **Deploy GitHub Pages** workflow succeeded for the current `main` commit and that `https://pkistudio.github.io/dereditor/` is reachable. When public application behavior changed, complete a browser smoke test covering load, tree display, editing, save, OID resolution, and new-window behavior.
+## Automatic publication
 
-Inputs:
+**Pages and GitHub Release** (`pages.yml`) handles the complete sequence.
 
-- `version`: an optional exact stable version in `X.Y.Z` form. Do not add a `v` prefix.
-- `increment`: `patch`, `minor`, or `major`; used only when `version` is omitted.
-- `confirmation`: enter `RELEASE` to authorize the release.
-
-When there is no existing GitHub Release and `version` is omitted, the version is `0.1.0` regardless of the selected increment. For later releases, the workflow reads the latest stable GitHub Release and applies the selected increment:
-
-| Increment | Example from `1.2.3` |
+| Event | Result |
 | --- | --- |
-| `patch` | `1.2.4` |
-| `minor` | `1.3.0` |
-| `major` | `2.0.0` |
+| Pull request to `main` | Validate the site and inspect the `pki-downloads-*` artifact. No publication. |
+| Push to `main` with the same version | Deploy and verify Pages only. |
+| Push to `main` with a higher stable version | Verify Pages, publish the GitHub Release and check the public downloads. |
+| Manual run of `pages.yml` on `main` | Redeploy and verify Pages only. |
 
-An explicitly supplied version must be newer than the latest GitHub Release. Pre-release and build suffixes are not accepted.
+The build checks version markers against `package.json`. The workflow compares
+that version with the version at the commit before the push. It rejects a
+decrease. Keep the version unchanged for maintenance that needs no release.
 
-## Workflow behavior
+The [shared workflow](https://github.com/pkistudio/managedrules/blob/main/docs/pages-release.md)
+checks the current `main` tip before deployment and publication. It compares
+the root URL and every public file with the tested build for the exact merged
+commit in the `github-pages` environment. A mismatch blocks publication.
 
-After confirmation, the workflow:
+The Git tag and release title are the bare `X.Y.Z` version. The release includes
+generated notes, a link to Pages, `DerEditor-offline.zip` and `SHA256SUMS.txt`.
+The ZIP preserves the site layout and includes a checksum manifest and
+`README-offline.txt`. Extract it and follow the local server instructions.
+The workflow checks the draft assets before publishing and downloads them again
+to verify their bytes. npm publication remains a separate operation.
 
-1. requires a successful `github-pages` deployment for the exact checked-out `main` commit;
-2. resolves and validates the version;
-3. verifies version metadata in the package, Core, Viewer, README, specifications, and manuals;
-4. runs `npm test`, `npm run check`, and `git diff --check`;
-5. rejects the release if applying the requested version produces any unmerged metadata difference;
-6. creates an annotated tag whose name is exactly the version number; and
-7. creates a GitHub Release with the same version-only title and an empty description.
+## Recovery
 
-The workflow itself does not deploy Pages, publish to npm, update a Wiki, or post to social media. Pages deployment must already have succeeded. During an explicitly requested merge-and-release sequence, the agent dispatches the separate npm workflow after this workflow succeeds. Other npm publication remains separately authorized as documented in [DerEditor npm Publishing](npm-publishing.md).
+After correcting a failure, rerun failed jobs while the same commit is current.
+If a later push superseded a version increase, check the new tip before retrying.
+Use **Actions → Release → Run workflow** (`release.yml`) on `main` with the
+exact committed `version` and confirmation `RELEASE`. With no explicit version,
+`increment` selects `patch`, `minor` or `major` from the latest stable release.
+The result must equal the committed version. Recovery uses the same build,
+Pages verification and publication jobs.
 
-## Display format
+A matching draft can resume missing uploads. A matching published release is
+verified without edits. Conflicting tags, drafts, commits or assets stop the
+run. Never move a published tag. Correct a published build with a new version.
 
-Both the Git tag and GitHub Release title use only the version number, for example `0.1.0`. The workflow does not prepend `v`, generate release notes, or add a separate product name to the title.
+## npm publication
+
+During an explicitly requested merge of a module-impacting change, dispatch
+the separate npm workflow after the GitHub Release succeeds. Apply the
+[existing npm authorization and publishing rules](npm-publishing.md).

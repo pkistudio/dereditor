@@ -34,19 +34,18 @@ test('increments major, minor, and patch versions', () => {
   assert.throws(() => incrementVersion('1.2.3', 'revision'), /major, minor, or patch/);
 });
 
-test('requires a manual workflow dispatch and explicit RELEASE confirmation', () => {
+test('requires confirmation and the committed version before retrying through Pages', () => {
   const workflow = fs.readFileSync(path.join(rootDir, '.github/workflows/release.yml'), 'utf8');
-
   assert.match(workflow, /^  workflow_dispatch:$/m);
-  assert.match(workflow, /CONFIRMATION.*\n[\s\S]*!= "RELEASE"/);
-  assert.doesNotMatch(workflow, /^  (push|schedule):$/m);
-  assert.match(workflow, /--title "\$RELEASE_VERSION"/);
-  assert.match(workflow, /--notes ""/);
-  assert.match(workflow, /Require pre-merged version metadata/);
-  assert.match(workflow, /git config user\.name "github-actions\[bot\]"/);
-  assert.match(workflow, /git config user\.email "41898282\+github-actions\[bot\]@users\.noreply\.github\.com"/);
-  assert.ok(workflow.indexOf('git config user.name') < workflow.indexOf('git tag --annotate'));
-  assert.doesNotMatch(workflow, /git commit|HEAD:\$DEFAULT_BRANCH/);
+  assert.doesNotMatch(workflow, /^  (push|pull_request|release|schedule):/m);
+  assert.match(workflow, /github\.event\.repository\.default_branch/);
+  assert.match(workflow, /"\$CONFIRMATION" != "RELEASE"/);
+  assert.match(workflow, /prepare-release\.js resolve --latest "\$latest" --increment "\$INCREMENT"/);
+  assert.match(workflow, /"\$version" != "\$current"/);
+  assert.match(workflow, /needs: resolve/);
+  assert.match(workflow, /uses: \.\/\.github\/workflows\/pages\.yml/);
+  assert.match(workflow, /release_version: \$\{\{ needs\.resolve\.outputs\.version \}\}/);
+  assert.doesNotMatch(workflow, /gh release create|git (tag|commit|push)|npm publish|secrets\./);
 });
 
 test('keeps release documentation and lock metadata at the package version', () => {
