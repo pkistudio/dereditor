@@ -7,7 +7,7 @@
   if (root && root.document) root.DerEditor = api;
 })(typeof globalThis !== 'undefined' ? globalThis : undefined, (root, core) => {
   let defaultInstance = null;
-  const APP_VERSION = '0.1.4';
+  const APP_VERSION = '0.1.5';
 
   function requireBrowserDom() {
     if (!root || !root.document || !root.window) {
